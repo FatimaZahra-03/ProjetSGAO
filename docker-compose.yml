@@ -1,0 +1,103 @@
+services:
+
+  db:
+    image: postgres:16
+    container_name: sgao_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       ${POSTGRES_DB:-sgao_db}
+      POSTGRES_USER:     ${POSTGRES_USER:-odoo}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-odoo123}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - sgao_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-odoo} -d ${POSTGRES_DB:-sgao_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  odoo:
+    build:
+      context: ./odoo
+      dockerfile: Dockerfile
+    container_name: sgao_odoo
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8069:8069"
+      - "8072:8072"
+    environment:
+      # Ces 4 noms sont ceux lus par wait-for-psql.py et entrypoint.sh de l'image odoo officielle
+      HOST:     db
+      PORT:     "5432"
+      USER:     ${POSTGRES_USER:-odoo}
+      PASSWORD: ${DB_PASSWORD:-odoo123}
+      # Variables SGAO
+      GEMINI_API_KEY:  ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY:  ${OPENAI_API_KEY:-}
+      KEYCLOAK_URL:    ${KEYCLOAK_URL:-http://keycloak:8080}
+      KEYCLOAK_REALM:  ${KEYCLOAK_REALM:-sgao}
+      KEYCLOAK_CLIENT: ${KEYCLOAK_CLIENT:-sgao-odoo}
+      KEYCLOAK_SECRET: ${KEYCLOAK_SECRET:-}
+      # Pipeline externe — pointe vers le dossier monté ci-dessous
+      SGAO_PIPELINE_ROOT: /app/external_pipeline
+    volumes:
+      - odoo_data:/var/lib/odoo
+      - ./odoo/addons:/mnt/extra-addons
+      # Pipeline externe (scraper Portail AO) — monté en lecture/écriture
+      # pour que veille_service.py puisse lancer run_pipeline.py
+      # et lire le fichier results_new_format.json qu'il produit
+      - ./external_pipeline:/app/external_pipeline
+    networks:
+      - sgao_net
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0
+    container_name: sgao_keycloak
+    restart: unless-stopped
+    environment:
+      KEYCLOAK_ADMIN:          ${KEYCLOAK_ADMIN:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin123}
+      KC_DB:                   postgres
+      KC_DB_URL:               jdbc:postgresql://db:5432/${POSTGRES_DB:-sgao_db}
+      KC_DB_USERNAME:          ${POSTGRES_USER:-odoo}
+      KC_DB_PASSWORD:          ${DB_PASSWORD:-odoo123}
+      KC_HTTP_ENABLED:         "true"
+      KC_HOSTNAME_STRICT:      "false"
+    command: start-dev --import-realm --spi-login-protocol-openid-connect-suppress-logout-confirmation-screen=true
+    volumes:
+      - ./infra/keycloak/realm-sgao.json:/opt/keycloak/data/import/realm-sgao.json:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - sgao_net
+
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: sgao_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/keycloak/demo_login.html:/usr/share/nginx/html/demo_login.html:ro
+    depends_on:
+      - odoo
+      - keycloak
+    networks:
+      - sgao_net
+
+volumes:
+  pgdata:
+  odoo_data:
+
+networks:
+  sgao_net:
+    driver: bridge

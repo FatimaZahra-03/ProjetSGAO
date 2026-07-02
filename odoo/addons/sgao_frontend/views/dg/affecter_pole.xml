@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo><data>
+
+  <!-- Action ouverture wizard affecter division (Responsable Opp) -->
+
+  <!-- Vue form wizard affecter division -->
+  <record id="view_wiz_affecter_division_form" model="ir.ui.view">
+    <field name="name">sgao.affecter.division.wizard.form</field>
+    <field name="model">sgao.affecter.division.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Affecter à une division">
+        <sheet>
+          <group string="Opportunité">
+            <field name="reference"   readonly="1"/>
+            <field name="objet"       readonly="1"/>
+            <field name="date_remise" readonly="1"/>
+            <field name="pole_id"     readonly="1"/>
+          </group>
+          <group string="Mode d'affectation">
+            <field name="mode_affectation" widget="radio"/>
+          </group>
+          <group string="Affectation par division" invisible="mode_affectation != 'division'">
+            <field name="division_id"/>
+            <field name="coordinateur_id"/>
+          </group>
+          <group string="Affectation directe" invisible="mode_affectation != 'direct'">
+            <field name="evaluateur_id" required="mode_affectation == 'direct'"/>
+          </group>
+          <group string="Instructions">
+            <field name="instruction" nolabel="1"
+                   placeholder="Instructions pour le coordinateur ou l'évaluateur..."/>
+          </group>
+        </sheet>
+        <footer>
+          <button name="action_affecter" string="Affecter"
+                  type="object" class="btn-primary"/>
+          <button string="Annuler" class="btn-secondary" special="cancel"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+
+  <!-- Action ouverture wizard modifier décision -->
+
+  <!-- Vue form wizard modifier décision -->
+  <record id="view_wiz_modifier_decision_form" model="ir.ui.view">
+    <field name="name">sgao.modifier.decision.wizard.form</field>
+    <field name="model">sgao.modifier.decision.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Modifier la décision de soumission">
+        <sheet>
+          <div class="alert alert-warning" role="alert">
+            Vous modifiez la décision de soumission suite à une réunion ou
+            à de nouvelles informations. Veuillez obligatoirement saisir un motif.
+          </div>
+          <group string="Opportunité">
+            <field name="reference"         readonly="1"/>
+            <field name="objet"             readonly="1"/>
+            <field name="decision_actuelle" readonly="1"/>
+          </group>
+          <group string="Nouvelle décision">
+            <field name="nouvelle_decision" required="1" widget="radio"/>
+            <field name="date_reunion"/>
+            <field name="motif_modification" required="1" nolabel="1"
+                   placeholder="Expliquer la raison de ce changement de décision..."/>
+          </group>
+        </sheet>
+        <footer>
+          <button name="action_modifier" string="Confirmer la modification"
+                  type="object" class="btn-primary"/>
+          <button string="Annuler" class="btn-secondary" special="cancel"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+
+</data></odoo>

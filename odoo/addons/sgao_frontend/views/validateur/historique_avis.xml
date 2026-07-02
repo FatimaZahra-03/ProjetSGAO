@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo><data>
+
+  <!-- Historique avis budgétaires — filtre validateur -->
+  <record id="action_historique_budget" model="ir.actions.act_window">
+    <field name="name">Historique avis budgétaires</field>
+    <field name="res_model">sgao.opportunite</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('active','=',True),('besoin_validation_budget','=',True),
+      ('statut','in',['a_valider_budget','validee','rejete_budget'])]</field>
+  </record>
+
+</data></odoo>

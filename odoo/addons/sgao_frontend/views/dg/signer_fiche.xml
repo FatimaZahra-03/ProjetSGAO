@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo><data>
+
+  <!-- Vue form fiche analyse DAO — partagée par tous les signataires -->
+  <record id="view_fiche_dao_form" model="ir.ui.view">
+    <field name="name">sgao.fiche.analyse.dao.form</field>
+    <field name="model">sgao.fiche.analyse.dao</field>
+    <field name="arch" type="xml">
+      <form string="Fiche Analyse DAO">
+        <header>
+          <field name="statut_circuit" widget="statusbar"
+                 statusbar_visible="brouillon,en_attente_evaluateur,en_attente_ro,a_valider_budget,valide"/>
+
+          <!-- Évaluateur -->
+          <button name="action_soumettre" string="Soumettre"
+                  type="object" class="btn-primary"
+                  invisible="statut_circuit != 'brouillon'"
+                  groups="sgao_base.group_evaluateur_opp"/>
+          <button name="action_signer_evaluateur" string="Signer (Évaluateur)"
+                  type="object" class="btn-success"
+                  invisible="statut_circuit != 'en_attente_evaluateur'"
+                  groups="sgao_base.group_evaluateur_opp"/>
+          <!-- Rejeter -->
+          <button name="action_rejeter_fiche" string="Rejeter"
+                  type="object" class="btn-danger"
+                  invisible="statut_circuit in ('valide','rejete')"/>
+
+          <!-- Imprimer PDF -->
+          <button name="%(sgao_fiche_dao.action_report_fiche_dao)d"
+                  string="Imprimer PDF" type="action" class="btn-secondary"
+                  invisible="statut_circuit == 'brouillon'"/>
+        </header>
+
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="reference" readonly="1"/></h1>
+          </div>
+
+          <!-- Détails de l'Opportunité pour validation des signataires -->
+          <group string="Synthèse de l'Opportunité pour validation">
+            <group>
+              <field name="opportunite_id" readonly="1"/>
+              <field name="opp_objet" readonly="1"/>
+              <field name="opp_client" readonly="1"/>
+            </group>
+            <group>
+              <field name="opp_domaine" readonly="1"/>
+              <label for="opp_budget" string="Budget estimé"/>
+              <div class="o_row">
+                <field name="opp_budget" class="oe_inline" readonly="1"/>
+                <field name="opp_devise" class="oe_inline" readonly="1"/>
+              </div>
+              <field name="opp_date_remise" readonly="1"/>
+            </group>
+          </group>
+
+          <group>
+            <group string="Décision de soumission">
+              <field name="decision" required="1"
+                     widget="badge"
+                     decoration-success="decision == 'go'"
+                     decoration-danger="decision == 'nogo'"
+                     decoration-warning="decision == 'contrainte_budget'"/>
+            </group>
+            <group string="Décision RO" invisible="not decision_ro">
+              <field name="decision_ro" readonly="1"
+                     widget="badge"
+                     decoration-success="decision_ro == 'go'"
+                     decoration-danger="decision_ro == 'nogo'"/>
+            </group>
+          </group>
+
+          <notebook>
+            <page string="Analyse" name="analyse">
+              <group>
+                <field name="etude_faisabilite" nolabel="1"
+                       placeholder="Étude de faisabilité, contexte technique, contraintes identifiées..."
+                       rows="6"/>
+              </group>
+              <group>
+                <field name="justification" nolabel="1"
+                       placeholder="Justification (une raison par ligne)..."
+                       rows="5"/>
+              </group>
+              <group>
+                <field name="observations_rc_cps" nolabel="1"
+                       placeholder="Observations sur le RC et le CPS (exigences, anomalies, points d'attention)..."
+                       rows="4"/>
+              </group>
+              <group>
+                <field name="equipe_proposee" nolabel="1"
+                       placeholder="Composition de l'équipe proposée..."
+                       rows="3"/>
+              </group>
+              <group>
+                <field name="planning_execution" nolabel="1"
+                       placeholder="Planning d'exécution estimé..."
+                       rows="3"/>
+              </group>
+            </page>
+
+            <page string="Risques" name="risques">
+              <field name="risque_ids">
+                <list editable="bottom">
+                  <field name="type_risque"/>
+                  <field name="niveau" widget="badge"
+                         decoration-danger="niveau in ('3_eleve','4_critique')"
+                         decoration-warning="niveau == '2_moyen'"/>
+                  <field name="description"/>
+                  <field name="strategie_prevention"/>
+                  <field name="observation_rc_cps"/>
+                </list>
+              </field>
+            </page>
+
+
+
+            <page string="Validation" name="signatures">
+              <group string="Évaluateur">
+                <field name="evaluateur_signe_id"       readonly="1"/>
+                <field name="date_signature_evaluateur" readonly="1"/>
+              </group>
+              <group string="Validateur Budget (si budget ≥ 5M MAD)">
+                <field name="budget_valide_id"      readonly="1"/>
+                <field name="date_signature_budget" readonly="1"/>
+              </group>
+            </page>
+          </notebook>
+        </sheet>
+
+        <div class="oe_chatter">
+          <field name="message_follower_ids"/>
+          <field name="activity_ids"/>
+          <field name="message_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+
+  <!-- Vue list fiches DAO -->
+  <record id="view_fiche_dao_list" model="ir.ui.view">
+    <field name="name">sgao.fiche.analyse.dao.list</field>
+    <field name="model">sgao.fiche.analyse.dao</field>
+    <field name="arch" type="xml">
+      <list string="Fiches Analyse DAO"
+            decoration-success="statut_circuit == 'valide'"
+            decoration-warning="statut_circuit in ('en_attente_ro','en_attente_dg')"
+            decoration-danger="statut_circuit == 'rejete'">
+        <field name="reference"/>
+        <field name="opportunite_id"/>
+        <field name="decision" widget="badge"
+               decoration-success="decision == 'go'"
+               decoration-danger="decision == 'nogo'"
+               decoration-warning="decision == 'contrainte_budget'"/>
+        <field name="statut_circuit" widget="badge"
+               decoration-success="statut_circuit == 'valide'"
+               decoration-danger="statut_circuit == 'rejete'"/>
+        <field name="evaluateur_signe_id"/>
+        <field name="date_creation"/>
+      </list>
+    </field>
+  </record>
+
+</data></odoo>

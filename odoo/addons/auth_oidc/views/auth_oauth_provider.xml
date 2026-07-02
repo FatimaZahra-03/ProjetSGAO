@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="1">
+
+    <record id="provider_keycloak_sgao" model="auth.oauth.provider">
+      <field name="name">Keycloak SGAO - CID</field>
+      <field name="client_id">sgao-odoo</field>
+      <field name="flow">id_token</field>
+
+      <field name="auth_endpoint">http://localhost/demo_login.html</field>
+      <field name="validation_endpoint">http://keycloak:8080/realms/sgao/protocol/openid-connect/userinfo</field>
+      <field name="token_endpoint">http://keycloak:8080/realms/sgao/protocol/openid-connect/token</field>
+      <field name="jwks_uri">http://keycloak:8080/realms/sgao/protocol/openid-connect/certs</field>
+
+      <field name="scope">openid email profile roles</field>
+      <field name="token_map">sub:user_id email:email name:name</field>
+
+      <field name="enabled" eval="True"/>
+      <field name="css_class">btn-keycloak</field>
+      <field name="body">Se connecter avec Keycloak (CID)</field>
+      <field name="sequence">1</field>
+    </record>
+
+  </data>
+</odoo>

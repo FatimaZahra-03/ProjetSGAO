@@ -1,0 +1,19 @@
+# ─── PersistentVolumeClaim — Données pipeline partagées ──────────────────────
+# Ce PVC est monté par DEUX pods (pipeline + odoo) pour partager
+# les fichiers JSON générés par le scraper.
+# IMPORTANT : Nécessite un StorageClass qui supporte ReadWriteMany (RWX)
+# Exemples : nfs-client, azurefile, efs-sc (AWS), cephfs
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pipeline-data-pvc
+  namespace: sgao
+  labels:
+    app.kubernetes.io/name: pipeline
+spec:
+  accessModes:
+    - ReadWriteMany    # RWX requis car partagé entre pipeline et odoo
+  resources:
+    requests:
+      storage: 20Gi
+  # storageClassName: nfs-client  # Adapter selon votre cluster

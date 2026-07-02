@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+  <t t-name="sgao_frontend.SgaoChatbot">
+    <div class="ev-chat-root">
+
+      <!-- Topbar avec navigation et orbite IA -->
+      <div class="ev-chat-topbar">
+        <button class="sgao-btn sgao-btn-outline sgao-btn-sm" t-on-click="goBack">
+          ← Retour
+        </button>
+        <div class="ev-chat-ai-orb">✦</div>
+        <div style="flex:1">
+          <div class="ev-chat-topbar-title">Assistant IA SGAO</div>
+          <div class="ev-chat-topbar-sub">RAG Sémantique Hybride &amp; Agent intelligent connecté</div>
+        </div>
+        <div class="sgao-tb-right">
+          <div class="sgao-agent-badge" style="background:#E0F5FA;color:#0E7490">
+            <div class="sgao-agent-dot" style="background:#0E7490"/>
+            Moteur Hybride Actif
+          </div>
+        </div>
+      </div>
+
+      <!-- Sélecteur d'opportunité liée -->
+      <div style="padding:10px 22px;background:#fff;border-bottom:1px solid #DDE8EE;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;">
+        <div style="display:flex;align-items:center;gap:10px;flex:1;">
+          <span class="sgao-lbl" style="white-space:nowrap;margin:0">Opportunité cible :</span>
+          <select class="sgao-ctrl" style="max-width:500px;" t-on-change="onSelectOpp">
+            <option value="">-- Poser une question globale ou sélectionner une opportunité --</option>
+            <t t-foreach="state.opps" t-as="opp" t-key="opp.id">
+              <option t-att-value="opp.id" t-att-selected="opp.id == state.oppId">
+                <t t-esc="opp.code_affaire or opp.reference"/> — <t t-esc="opp.objet"/>
+              </option>
+            </t>
+          </select>
+        </div>
+        <button class="ev-chat-clear-btn" t-on-click="clearHistory">
+          🗑 Effacer l'historique
+        </button>
+      </div>
+
+      <!-- Zone des messages -->
+      <div class="ev-chat-messages" t-ref="msgContainer">
+        
+        <!-- Welcome state si historique vide -->
+        <t t-if="state.messages.length === 0">
+          <div class="ev-chat-welcome">
+            <div class="ev-chat-welcome-orb">✦</div>
+            <div class="ev-chat-welcome-title">Comment puis-je vous aider aujourd'hui ?</div>
+            <div class="ev-chat-welcome-sub">
+              Posez-moi des questions sur vos dossiers d'appels d'offres (CPS, RC) ou demandez-moi des rapports globaux. Je dispose d'outils pour interroger directement la base de données Odoo.
+            </div>
+            <div class="ev-chat-suggestions-grid">
+              <t t-foreach="state.quickQuestions" t-as="q" t-key="q">
+                <button class="ev-chat-sugg" t-on-click="() => this.sendQuestion(q)">
+                  <span class="ev-chat-sugg-icon">💡</span>
+                  <span><t t-esc="q"/></span>
+                </button>
+              </t>
+            </div>
+          </div>
+        </t>
+
+        <!-- Liste des messages -->
+        <t t-foreach="state.messages" t-as="msg" t-key="msg_index">
+          <div t-attf-class="ev-chat-msg-wrap #{msg.role === 'user' ? 'user' : 'ai'}">
+            
+            <!-- Avatar -->
+            <t t-if="msg.role === 'bot'">
+              <div class="ev-chat-avatar-ai">✦</div>
+            </t>
+            <t t-else="">
+              <div class="ev-chat-avatar-user">MO</div>
+            </t>
+
+            <!-- Contenu de la bulle -->
+            <div class="ev-chat-msg-col">
+              
+              <!-- Si des outils ont été exécutés, afficher les logs d'exécution -->
+              <t t-if="msg.tools &amp;&amp; msg.tools.length > 0">
+                <div style="margin-bottom: 6px; display:flex; flex-direction:column; gap:4px;">
+                  <t t-foreach="msg.tools" t-as="tool" t-key="tool.name">
+                    <div style="display:flex; align-items:center; gap:6px; font-size:11px; background:#EEF3F7; border:1px solid #DDE8EE; padding:4px 8px; border-radius:6px; color:#4B6B7D;">
+                      <span style="font-size:12px;">⚙️</span>
+                      <span>Outil Odoo exécuté : <strong><t t-esc="tool.name"/></strong></span>
+                      <span style="font-size:10px; color:#16a34a;">✔ Succès</span>
+                    </div>
+                  </t>
+                </div>
+              </t>
+
+              <!-- Texte du message -->
+              <div t-attf-class="ev-chat-bubble #{msg.role === 'user' ? 'user' : 'ai'}" t-out="msg.html or msg.content"/>
+              
+              <!-- Metadata (Source de réponse, heure, etc.) -->
+              <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
+                <span class="ev-chat-msg-time"><t t-esc="msg.time or 'Maintenant'"/></span>
+                <t t-if="msg.source">
+                  <span style="font-size:9.5px; background:#E0F5FA; color:#0E7490; padding:1px 6px; border-radius:10px; font-weight:600;">
+                    Source: <t t-esc="msg.source"/>
+                  </span>
+                </t>
+              </div>
+
+            </div>
+          </div>
+        </t>
+
+        <!-- Indicateur de chargement / écriture -->
+        <t t-if="state.loading">
+          <div class="ev-chat-msg-wrap ai">
+            <div class="ev-chat-avatar-ai">✦</div>
+            <div class="ev-chat-msg-col">
+              <t t-if="state.activeTool">
+                <div style="margin-bottom: 6px; display:inline-flex; align-items:center; gap:6px; font-size:11px; background:#FFF4EB; border:1px solid #F7C08A; padding:4px 8px; border-radius:6px; color:#C4620C;">
+                  <span style="animation: sgao-pulse 1s infinite">🔍</span>
+                  <span>IA en train de requêter Odoo : <strong><t t-esc="state.activeTool"/></strong>...</span>
+                </div>
+              </t>
+              <div class="ev-chat-bubble ai ev-chat-typing">
+                <span class="ev-dot"/>
+                <span class="ev-dot"/>
+                <span class="ev-dot"/>
+              </div>
+            </div>
+          </div>
+        </t>
+
+      </div>
+
+      <!-- Zone de saisie -->
+      <div class="ev-chat-input-wrapper">
+        <div class="ev-chat-input-box">
+          <textarea class="ev-chat-textarea" rows="1"
+                    t-att-value="state.question"
+                    t-on-input="onInput"
+                    t-on-keydown="onKeydown"
+                    placeholder="Posez une question sur le DAO ou recherchez des dossiers... (Entrée pour envoyer)"/>
+          <button class="ev-chat-send" t-on-click="sendCurrent"
+                  t-att-disabled="state.loading or !state.question.trim()">
+            <span style="font-size:16px;">➔</span>
+          </button>
+        </div>
+        <div class="ev-chat-input-hint">
+          Entrée pour envoyer · Maj+Entrée pour un saut de ligne · L'IA utilisera automatiquement ses outils de recherche si nécessaire.
+        </div>
+      </div>
+
+    </div>
+  </t>
+
+</templates>

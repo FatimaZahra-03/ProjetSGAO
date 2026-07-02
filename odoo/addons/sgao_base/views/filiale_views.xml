@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         VUE ADMIN — Filiales CID (res.company enrichi par sgao.filiale)
+    ══════════════════════════════════════════════════════════════ -->
+
+    <record id="view_filiale_cid_list" model="ir.ui.view">
+      <field name="name">res.company.sgao.filiale.list</field>
+      <field name="model">res.company</field>
+      <field name="priority">20</field>
+      <field name="arch" type="xml">
+        <list string="Filiales CID" decoration-muted="not is_filiale_cid">
+          <field name="name"/>
+          <field name="type_filiale"/>
+          <field name="nb_poles" string="Pôles"/>
+          <field name="phone"/>
+          <field name="email"/>
+          <field name="is_filiale_cid" widget="boolean_toggle"/>
+        </list>
+      </field>
+    </record>
+
+    <record id="view_filiale_cid_form" model="ir.ui.view">
+      <field name="name">res.company.sgao.filiale.form</field>
+      <field name="model">res.company</field>
+      <field name="priority">20</field>
+      <field name="arch" type="xml">
+        <form string="Filiale CID">
+          <sheet>
+            <div class="oe_button_box" name="button_box">
+              <button name="action_voir_poles"
+                      type="object"
+                      class="oe_stat_button"
+                      icon="fa-sitemap"
+                      invisible="not id">
+                <field name="nb_poles" widget="statinfo" string="Pôles SGAO"/>
+              </button>
+            </div>
+
+            <div class="oe_title">
+              <h1><field name="name" placeholder="Nom de la filiale..."/></h1>
+            </div>
+
+            <group>
+              <group string="Identification SGAO">
+                <field name="is_filiale_cid"/>
+                <field name="type_filiale" invisible="not is_filiale_cid"/>
+              </group>
+              <group string="Coordonnées">
+                <field name="street"/>
+                <field name="city"/>
+                <field name="phone"/>
+                <field name="email"/>
+              </group>
+            </group>
+
+            <notebook>
+              <page string="Pôles SGAO" name="poles" invisible="not is_filiale_cid">
+                <field name="pole_ids" readonly="1">
+                  <list>
+                    <field name="sequence" widget="handle"/>
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="responsable_id"/>
+                    <field name="nb_divisions"/>
+                    <field name="active" widget="boolean_toggle"/>
+                  </list>
+                </field>
+              </page>
+            </notebook>
+
+          </sheet>
+        </form>
+      </field>
+    </record>
+
+    <!-- Action fenêtre : liste des filiales CID -->
+    <record id="action_filiales_cid" model="ir.actions.act_window">
+      <field name="name">Filiales CID</field>
+      <field name="res_model">res.company</field>
+      <field name="view_mode">list,form</field>
+      <field name="view_ids" eval="[
+        (5, 0, 0),
+        (0, 0, {'view_mode': 'list', 'view_id': ref('view_filiale_cid_list')}),
+        (0, 0, {'view_mode': 'form', 'view_id': ref('view_filiale_cid_form')}),
+      ]"/>
+      <field name="domain">[('is_filiale_cid', '=', True)]</field>
+      <field name="context">{'default_is_filiale_cid': True}</field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         VUE — sgao.participation.pole
+    ══════════════════════════════════════════════════════════════ -->
+
+    <record id="view_participation_pole_list" model="ir.ui.view">
+      <field name="name">sgao.participation.pole.list</field>
+      <field name="model">sgao.participation.pole</field>
+      <field name="arch" type="xml">
+        <list string="Participations Pôles"
+              decoration-success="role == 'porteur'"
+              decoration-info="role == 'contributeur'"
+              decoration-muted="statut in ('validee','rejete')">
+          <field name="pole_id"/>
+          <field name="company_id" string="Filiale"/>
+          <field name="role" widget="badge"
+                 decoration-success="role == 'porteur'"
+                 decoration-info="role == 'contributeur'"/>
+          <field name="responsable_offre_id"/>
+          <field name="evaluateur_id"/>
+          <field name="statut" widget="badge"
+                 decoration-success="statut == 'validee'"
+                 decoration-danger="statut == 'rejete'"
+                 decoration-warning="statut in ('a_valider','a_valider_budget')"
+                 decoration-info="statut not in ('validee','rejete','a_valider_budget')"/>
+          <field name="decision_fiche" optional="show"/>
+          <field name="decision_ro_porteur" optional="hide"/>
+        </list>
+      </field>
+    </record>
+
+    <record id="view_participation_pole_form" model="ir.ui.view">
+      <field name="name">sgao.participation.pole.form</field>
+      <field name="model">sgao.participation.pole</field>
+      <field name="arch" type="xml">
+        <form string="Participation Pôle">
+          <sheet>
+            <group>
+              <group string="Pôle">
+                <field name="pole_id"/>
+                <field name="company_id" readonly="1"/>
+                <field name="role"/>
+                <field name="statut" readonly="1"/>
+              </group>
+              <group string="Acteurs">
+                <field name="responsable_offre_id"/>
+                <field name="coordinateur_id"/>
+                <field name="evaluateur_id"/>
+              </group>
+            </group>
+            <group string="Divisions concernées">
+              <field name="division_ids" widget="many2many_tags"
+                     domain="[('pole_id', '=', pole_id)]"
+                     options="{'no_create': True}"/>
+            </group>
+            <group string="Fiche d'analyse">
+              <field name="fiche_id" readonly="1"/>
+              <field name="fiche_statut" readonly="1"/>
+              <field name="decision_fiche" readonly="1"/>
+              <field name="decision_ro_porteur"
+                     invisible="role != 'porteur'"/>
+            </group>
+            <field name="instructions" placeholder="Instructions pour ce pôle..."/>
+          </sheet>
+          <chatter/>
+        </form>
+      </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         HÉRITAGE vue native Odoo (Paramètres → Sociétés)
+         Injecte un onglet SGAO dans la fiche société standard
+    ══════════════════════════════════════════════════════════════ -->
+
+    <record id="view_res_company_form_inherit_sgao" model="ir.ui.view">
+      <field name="name">res.company.form.inherit.sgao</field>
+      <field name="model">res.company</field>
+      <field name="inherit_id" ref="base.view_company_form"/>
+      <field name="arch" type="xml">
+
+        <!-- Bouton stat "Pôles SGAO" dans la button_box -->
+        <xpath expr="//div[@name='button_box']" position="inside">
+          <button name="action_voir_poles"
+                  type="object"
+                  class="oe_stat_button"
+                  icon="fa-sitemap"
+                  invisible="not is_filiale_cid">
+            <field name="nb_poles" widget="statinfo" string="Pôles SGAO"/>
+          </button>
+        </xpath>
+
+        <!-- Onglet SGAO ajouté après l'onglet "General Information" -->
+        <xpath expr="//page[1]" position="after">
+          <page string="SGAO" name="sgao_config">
+            <group>
+              <group string="Identification SGAO">
+                <field name="is_filiale_cid"
+                       string="Filiale CID (SGAO)"
+                       widget="boolean_toggle"/>
+                <field name="type_filiale"
+                       invisible="not is_filiale_cid"/>
+              </group>
+            </group>
+            <group string="Pôles rattachés" invisible="not is_filiale_cid">
+              <field name="pole_ids"
+                     nolabel="1"
+                     readonly="1">
+                <list>
+                  <field name="sequence" widget="handle"/>
+                  <field name="code"/>
+                  <field name="name"/>
+                  <field name="responsable_id"/>
+                  <field name="nb_divisions" string="Divisions"/>
+                  <field name="active" widget="boolean_toggle"/>
+                </list>
+              </field>
+            </group>
+          </page>
+        </xpath>
+
+      </field>
+    </record>
+
+    <record id="view_sgao_pole_form_inherit_filiale" model="ir.ui.view">
+      <field name="name">sgao.pole.form.inherit.filiale</field>
+      <field name="model">sgao.pole</field>
+      <field name="inherit_id" ref="sgao_base.view_sgao_pole_form"/>
+      <field name="arch" type="xml">
+        <xpath expr="//group[1]" position="before">
+          <group name="filiale_group" string="Filiale de rattachement">
+            <field name="company_id" options="{'no_create': True}"/>
+          </group>
+        </xpath>
+      </field>
+    </record>
+
+    <!-- Mise à jour de la vue list du pôle : ajout du champ company_id -->
+    <record id="view_sgao_pole_list_inherit_filiale" model="ir.ui.view">
+      <field name="name">sgao.pole.list.inherit.filiale</field>
+      <field name="model">sgao.pole</field>
+      <field name="inherit_id" ref="sgao_base.view_sgao_pole_list"/>
+      <field name="arch" type="xml">
+        <xpath expr="//field[@name='code']" position="before">
+          <field name="company_id" string="Filiale" optional="show"/>
+        </xpath>
+      </field>
+    </record>
+
+  </data>
+</odoo>

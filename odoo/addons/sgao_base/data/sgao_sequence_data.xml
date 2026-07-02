@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="1">
+
+    <!-- Séquence référence opportunité : OPP/2025/0001 -->
+    <record id="seq_sgao_opportunite" model="ir.sequence">
+      <field name="name">SGAO — Référence Opportunité</field>
+      <field name="code">sgao.opportunite</field>
+      <field name="prefix">OPP/%(year)s/</field>
+      <field name="padding">4</field>
+      <field name="number_increment">1</field>
+      <field name="number_next">1</field>
+      <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- Séquence code affaire : AFF/2025/0001 -->
+    <record id="seq_sgao_code_affaire" model="ir.sequence">
+      <field name="name">SGAO — Code Affaire</field>
+      <field name="code">sgao.code.affaire</field>
+      <field name="prefix">AFF/%(year)s/</field>
+      <field name="padding">4</field>
+      <field name="number_increment">1</field>
+      <field name="number_next">1</field>
+      <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- Séquence fiche analyse DAO : FICHE/2025/0001 -->
+    <record id="seq_sgao_fiche_dao" model="ir.sequence">
+      <field name="name">SGAO — Référence Fiche DAO</field>
+      <field name="code">sgao.fiche.dao</field>
+      <field name="prefix">FICHE/%(year)s/</field>
+      <field name="padding">4</field>
+      <field name="number_increment">1</field>
+      <field name="number_next">1</field>
+      <field name="company_id" eval="False"/>
+    </record>
+
+  </data>
+</odoo>

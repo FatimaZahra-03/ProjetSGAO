@@ -1,0 +1,5 @@
+# SGAO — Dépendances supplémentaires
+# pdfminer.six, requests, beautifulsoup4, lxml, cryptography
+# sont déjà dans l'image Odoo 19 (--system-site-packages les hérite)
+python-jose[cryptography]
+openai>=1.0.0

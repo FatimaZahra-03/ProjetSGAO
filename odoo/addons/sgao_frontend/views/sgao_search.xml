@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo><data>
+
+  <record id="view_opp_search" model="ir.ui.view">
+    <field name="name">sgao.opportunite.search</field>
+    <field name="model">sgao.opportunite</field>
+    <field name="arch" type="xml">
+      <search string="Rechercher">
+        <field name="reference"/>
+        <field name="objet"/>
+        <field name="client_id"/>
+        <field name="pole_id"/>
+        <filter name="initialise" string="Initialisées"
+                domain="[('statut','=','initialise')]"/>
+        <filter name="en_cours" string="En cours"
+                domain="[('statut','in',('affecte_ro','affecte_cd','affecte_evaluateur','a_valider','a_valider_budget'))]"/>
+        <filter name="affecte_evaluateur" string="À évaluer"
+                domain="[('statut','=','affecte_evaluateur')]"/>
+        <filter name="validees" string="Validées"
+                domain="[('statut','=','validee')]"/>
+        <filter name="rejetees" string="Rejetées"
+                domain="[('statut','in',('rejete','rejete_budget','non_selectionne'))]"/>
+        <filter name="urgentes" string="Urgentes"
+                domain="[('urgence','in',('urgent','depasse'))]"/>
+        <filter name="budget_5m" string="Budget ≥ 5M"
+                domain="[('besoin_validation_budget','=',True)]"/>
+        <filter name="group_statut" string="Statut" context="{'group_by':'statut'}"/>
+        <filter name="group_pole" string="Pôle" context="{'group_by':'pole_id'}"/>
+        <filter name="group_source" string="Source" context="{'group_by':'source'}"/>
+      </search>
+    </field>
+  </record>
+
+</data></odoo>

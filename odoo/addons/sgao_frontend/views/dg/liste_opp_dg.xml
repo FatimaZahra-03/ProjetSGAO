@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo><data>
+
+  <!-- Vue form principale de l'opportunité — partagée par tous les acteurs -->
+  <record id="view_opp_form" model="ir.ui.view">
+    <field name="name">sgao.opportunite.form</field>
+    <field name="model">sgao.opportunite</field>
+    <field name="arch" type="xml">
+      <form string="Opportunité Appel d'Offres">
+        <header>
+          <field name="statut" widget="statusbar"
+                 statusbar_visible="initialise,selectionne_etude,affecte_ro,affecte_cd,affecte_evaluateur,validee"/>
+
+          <!-- Boutons DG — appels directs aux méthodes Python -->
+          <button name="action_valider_etude"
+                  string="Valider pour étude" type="object"
+                  invisible="statut != 'initialise'"
+                  groups="sgao_base.group_decisionnaire_strategique"
+                  class="btn-primary"/>
+          <button name="action_rejeter_preselection"
+                  string="Rejeter" type="object"
+                  invisible="statut != 'initialise'"
+                  groups="sgao_base.group_decisionnaire_strategique"
+                  class="btn-danger"/>
+
+          <!-- Boutons Responsable Opp -->
+          <button name="action_affecter_division"
+                  string="Affecter divisions" type="object"
+                  invisible="statut != 'affecte_ro'"
+                  groups="sgao_base.group_responsable_opp"
+                  class="btn-primary"/>
+          <button name="action_modifier_decision"
+                  string="Modifier décision" type="object"
+                  invisible="statut not in ('affecte_evaluateur','rejete','validee')"
+                  groups="sgao_base.group_responsable_opp"/>
+          <button name="action_valider_ro"
+                  string="Valider soumission (GO)" type="object"
+                  invisible="statut == 'aucun'"
+                  groups="sgao_base.group_responsable_opp"
+                  class="btn-success"/>
+
+          <!-- Boutons Coordinateur -->
+          <button name="action_affecter_evaluateur"
+                  string="Affecter évaluateur" type="object"
+                  invisible="statut != 'affecte_cd'"
+                  groups="sgao_base.group_coordinateur_etude"
+                  class="btn-primary"/>
+
+          <!-- Boutons Validateur Budget -->
+          <button name="action_valider_budget"
+                  string="Émettre avis budget" type="object"
+                  invisible="statut != 'a_valider_budget'"
+                  groups="sgao_base.group_validateur_budgetaire"
+                  class="btn-primary"/>
+
+          <!-- Fiche DAO -->
+          <button name="action_creer_fiche"
+                  string="Créer Fiche DAO" type="object"
+                  invisible="fiche_count != 0 or statut not in ('affecte_evaluateur','a_valider','a_valider_budget','validee')"
+                  groups="sgao_base.group_evaluateur_opp"
+                  class="btn-secondary"/>
+          <button name="action_voir_fiche"
+                  string="Voir Fiche DAO" type="object"
+                  invisible="fiche_count == 0"
+                  class="btn-secondary"/>
+        </header>
+
+        <sheet>
+          <div class="oe_title">
+            <h1>
+              <field name="reference" readonly="1"/> —
+              <field name="objet" placeholder="Objet / Intitulé de l'appel d'offres"/>
+            </h1>
+          </div>
+
+          <div class="alert alert-warning" role="alert"
+               invisible="not besoin_validation_budget or statut != 'affecte_evaluateur'">
+            Budget estimé ≥ 5M MAD — Une validation DTS sera requise après l'analyse de faisabilité.
+          </div>
+
+          <notebook>
+
+            <page string="Identification" name="identification">
+              <group>
+                <group string="Source &amp; Type">
+                  <field name="source" required="1"/>
+                  <field name="lien_source" widget="url" placeholder="https://..."/>
+                  <field name="type_ao" required="1"/>
+                  <field name="procedure"/>
+                  <field name="lieu_remise"/>
+                </group>
+                <group string="Client">
+                  <field name="client_id" required="1"/>
+                  <field name="pays"/>
+                  <field name="financement"/>
+                  <field name="nom_bailleur" invisible="not is_bailleur"/>
+                  <field name="num_pret"     invisible="not is_bailleur"/>
+                  <field name="is_bailleur"  invisible="1"/>
+                  <field name="domaine"/>
+                </group>
+              </group>
+              <group string="Partenariat">
+                <field name="chef_file"/>
+                <field name="partenaires"/>
+              </group>
+            </page>
+
+            <page string="Dates &amp; Budget" name="dates_budget">
+              <group>
+                <group string="Calendrier">
+                  <field name="date_publication"/>
+                  <field name="date_remise" required="1"/>
+                  <field name="date_visite"/>
+                  <field name="jours_restants" readonly="1"/>
+                  <field name="urgence" readonly="1" widget="badge"
+                         decoration-danger="urgence in ('urgent','depasse')"
+                         decoration-warning="urgence == 'proche'"
+                         decoration-success="urgence == 'ok'"/>
+                </group>
+                <group string="Budget">
+                  <field name="budget_estime"/>
+                  <field name="caution_provisoire"/>
+                  <field name="financement_detail"/>
+                  <field name="besoin_validation_budget" readonly="1" widget="boolean_toggle"/>
+                  <field name="code_affaire" readonly="1"/>
+                </group>
+              </group>
+              <group string="Remise">
+                <field name="modalite_remise"/>
+                <field name="adresse_depot"/>
+              </group>
+            </page>
+
+            <page string="Affectation" name="affectation">
+              <group>
+                <group string="Organisation">
+                  <field name="pole_id"/>
+                  <field name="division_ids" widget="many2many_tags"/>
+                  <field name="nb_divisions" readonly="1"/>
+                </group>
+                <group string="Équipe affectée">
+                  <field name="responsable_offre_id"/>
+                  <field name="coordinateur_id"/>
+                  <field name="evaluateur_id"/>
+                  <field name="validateur_budget_id"/>
+                </group>
+              </group>
+              <group string="Instructions">
+                <field name="instruction" nolabel="1"
+                       placeholder="Instructions pour le responsable / évaluateur..."/>
+              </group>
+            </page>
+
+            <page string="Dossier DAO" name="dossier_dao">
+              <group>
+                <group string="Résumé documents">
+                  <field name="dao_nb_docs" readonly="1" string="Nombre de pièces"/>
+                  <field name="has_rc"  readonly="1" widget="boolean_toggle" string="RC disponible"/>
+                  <field name="has_cps" readonly="1" widget="boolean_toggle" string="CPS disponible"/>
+                </group>
+              </group>
+              <field name="dao_ids" string="Dossiers DAO">
+                <form string="Dossier DAO">
+                  <group>
+                    <group string="Informations">
+                      <field name="name" readonly="1"/>
+                      <field name="nb_docs" readonly="1" string="Nb pièces"/>
+                      <field name="has_rc"  readonly="1" widget="boolean_toggle" string="RC"/>
+                      <field name="has_cps" readonly="1" widget="boolean_toggle" string="CPS"/>
+                      <field name="date_upload" readonly="1"/>
+                    </group>
+                  </group>
+                  <group string="Documents RC / CPS">
+                    <field name="attachment_ids" nolabel="1" widget="many2many_binary"/>
+                  </group>
+                </form>
+                <list editable="bottom">
+                  <field name="name" readonly="1"/>
+                  <field name="nb_docs" readonly="1" string="Nb pièces"/>
+                  <field name="has_rc"  readonly="1" widget="boolean" string="RC"/>
+                  <field name="has_cps" readonly="1" widget="boolean" string="CPS"/>
+                  <field name="date_upload" readonly="1"/>
+                  <button name="action_ouvrir_ged" type="object"
+                          string="Voir pièces" icon="fa-folder-open"
+                          class="btn-sm btn-secondary"/>
+                </list>
+              </field>
+            </page>
+
+            <page string="Risques" name="risques">
+              <field name="risque_ids">
+                <list editable="bottom">
+                  <field name="type_risque"/>
+                  <field name="niveau" widget="badge"
+                         decoration-danger="niveau in ('3_eleve','4_critique')"
+                         decoration-warning="niveau == '2_moyen'"
+                         decoration-success="niveau == '1_faible'"/>
+                  <field name="description"/>
+                  <field name="strategie_prevention"/>
+                </list>
+              </field>
+            </page>
+
+            <page string="Notes" name="notes">
+              <field name="commentaire" nolabel="1"
+                     placeholder="Observations internes, notes de contexte..."/>
+            </page>
+
+          </notebook>
+        </sheet>
+
+        <div class="oe_chatter">
+          <field name="message_follower_ids"/>
+          <field name="activity_ids"/>
+          <field name="message_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+
+</data></odoo>

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo><data>
+
+  <!-- Action opportunités affectées à l'évaluateur connecté -->
+  <record id="action_opp_evaluateur" model="ir.actions.act_window">
+    <field name="name">Mes opportunités à évaluer</field>
+    <field name="res_model">sgao.opportunite</field>
+    <field name="view_mode">list,form,kanban</field>
+    <field name="domain">[('active','=',True),('statut','=','affecte_evaluateur'),('evaluateur_id','=',uid)]</field>
+    <field name="context">{'search_default_affecte_evaluateur': 1}</field>
+  </record>
+
+  <!-- Vue list évaluateur -->
+  <record id="view_opp_list_evaluateur" model="ir.ui.view">
+    <field name="name">sgao.opportunite.list.evaluateur</field>
+    <field name="model">sgao.opportunite</field>
+    <field name="arch" type="xml">
+      <list string="Mes opportunités à évaluer"
+            decoration-danger="urgence in ('urgent','depasse')"
+            decoration-warning="urgence == 'proche'">
+        <field name="reference"/>
+        <field name="objet"/>
+        <field name="client_id"/>
+        <field name="domaine"/>
+        <field name="date_remise"/>
+        <field name="jours_restants"/>
+        <field name="budget_estime"/>
+        <field name="has_rc"  widget="boolean" string="RC"/>
+        <field name="has_cps" widget="boolean" string="CPS"/>
+        <field name="fiche_count" string="Fiches"/>
+        <field name="statut" widget="badge"
+               decoration-warning="statut == 'affecte_evaluateur'"
+               decoration-success="statut in ('validee')"
+               decoration-danger="statut in ('rejete','rejete_budget')"/>
+        <field name="urgence" column_invisible="1"/>
+      </list>
+    </field>
+  </record>
+
+  <!-- Vue kanban évaluateur -->
+  <record id="view_opp_kanban_evaluateur" model="ir.ui.view">
+    <field name="name">sgao.opportunite.kanban.evaluateur</field>
+    <field name="model">sgao.opportunite</field>
+    <field name="arch" type="xml">
+      <kanban quick_create="false">
+        <field name="reference"/>
+        <field name="objet"/>
+        <field name="client_id"/>
+        <field name="date_remise"/>
+        <field name="jours_restants"/>
+        <field name="urgence"/>
+        <field name="has_rc"/>
+        <field name="has_cps"/>
+        <field name="fiche_count"/>
+        <field name="statut"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_card oe_kanban_global_click">
+              <div class="fw-bold text-primary"><field name="reference"/></div>
+              <div class="fw-bold mt-1"><field name="objet"/></div>
+              <div class="text-muted small"><field name="client_id"/></div>
+              <div class="mt-2 d-flex gap-1">
+                <t t-if="record.has_rc.raw_value">
+                  <span class="badge bg-success" style="font-size:10px;">RC ✓</span>
+                </t>
+                <t t-else="">
+                  <span class="badge bg-warning" style="font-size:10px;">RC manquant</span>
+                </t>
+                <t t-if="record.has_cps.raw_value">
+                  <span class="badge bg-success" style="font-size:10px;">CPS ✓</span>
+                </t>
+                <t t-else="">
+                  <span class="badge bg-warning" style="font-size:10px;">CPS manquant</span>
+                </t>
+              </div>
+              <div class="mt-1 fw-bold"
+                   t-attf-class="text-#{record.urgence.raw_value == 'depasse' ? 'danger' : record.urgence.raw_value == 'urgent' ? 'warning' : 'muted'}">
+                Échéance : <field name="date_remise"/> (<field name="jours_restants"/>j)
+              </div>
+              <t t-if="record.fiche_count.raw_value == 0">
+                <div class="mt-1 text-warning fw-bold" style="font-size:11px;">
+                  ⚠ Fiche DAO à créer
+                </div>
+              </t>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+
+</data></odoo>

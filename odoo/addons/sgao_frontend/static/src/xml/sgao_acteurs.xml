@@ -1,0 +1,668 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+<!-- ═══════════════════════════════════════════════════════
+     DAF — Veilleur Opportunité
+═══════════════════════════════════════════════════════ -->
+<t t-name="sgao_frontend.DashboardDAF">
+  <div class="sgao-app">
+    <aside class="sgao-sidebar">
+      <div class="sgao-sb-logo"><div class="sgao-sb-logo-box"><div class="sgao-sb-logo-icon">AO</div><div><div class="sgao-sb-logo-name">SGAO</div><div class="sgao-sb-logo-sub">CID · GESTION DES AO</div></div></div></div>
+      <nav class="sgao-sb-nav">
+        <div class="sgao-sb-section">Veille</div>
+        <div class="sgao-sb-item active"><span class="sgao-sb-icon">🔍</span><span>Veille IA</span><span class="sgao-sb-badge"><t t-esc="state.kpi.veille"/></span></div>
+        <div class="sgao-sb-item" t-on-click="openForm"><span class="sgao-sb-icon">➕</span><span>Enregistrer un AO</span></div>
+        <div class="sgao-sb-section">Gestion</div>
+        <div class="sgao-sb-item" t-on-click="openAllOpp"><span class="sgao-sb-icon">📋</span><span>AOs enregistrés</span><span class="sgao-sb-badge"><t t-esc="state.kpi.total"/></span></div>
+        <div class="sgao-sb-item"><span class="sgao-sb-icon">📦</span><span>Dossiers DAO</span></div>
+        <div class="sgao-sb-item" t-on-click="openChatbot"><span class="sgao-sb-icon">💬</span><span>ChatBot DAO (IA)</span></div>
+      </nav>
+      <div class="sgao-sb-footer"><div class="sgao-sb-profile"><div class="sgao-sb-avatar" style="background:#0E7490">DAF</div><div><div class="sgao-sb-pname"><t t-esc="state.userName"/></div><div class="sgao-sb-prole">Dir. Administrative et Financière</div></div></div></div>
+    </aside>
+    <div class="sgao-main">
+      <div class="sgao-topbar">
+        <div><div class="sgao-tb-sub">DAF · Veilleur Opportunité</div><div class="sgao-tb-title">Veille IA — Enregistrement des AOs</div></div>
+        <div class="sgao-tb-right">
+          <div class="sgao-agent-badge" style="background:#EDE9FE;color:#7C3AED"><div class="sgao-agent-dot" style="background:#7C3AED"/>Moteur actif</div>
+          <button class="sgao-btn sgao-btn-primary" t-on-click="syncVeille">Actualiser</button>
+        </div>
+      </div>
+      <div class="sgao-content">
+        <div class="sgao-alert sgao-alert-purple">Le moteur de veille IA analyse automatiquement Maroc Business et les portails bailleurs (BM, BAD, PNUD, UE…) et filtre les opportunités selon le profil CID.</div>
+        <div class="sgao-g2r">
+          <div>
+            <!-- Veille détectée -->
+            <div class="sgao-card">
+              <div class="sgao-card-head"><div class="sgao-card-icon">🔍</div><div><div class="sgao-card-title">Opportunités détectées</div><div class="sgao-card-sub">Classées par score IA</div></div></div>
+              <t t-foreach="state.veilles" t-as="v" t-key="v.id">
+                <div t-attf-role="button" tabindex="0" class="sgao-veille-item #{v_index === 0 ? 'sel' : ''}">
+                  <div t-attf-class="sgao-v-score #{v.score >= 80 ? 'sgao-score-hi' : v.score >= 60 ? 'sgao-score-med' : 'sgao-score-lo'}">
+                    <t t-esc="v.score"/>%
+                  </div>
+                  <div style="flex:1">
+                    <div class="sgao-v-title"><t t-esc="v.name"/></div>
+                    <div class="sgao-v-meta"><t t-esc="v.source_label"/> · ~<t t-esc="v.budget_fmt"/> MAD · Délai : <t t-esc="v.jours"/> jours</div>
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px">
+                      <span t-attf-class="sgao-pill #{v.score >= 80 ? 'sgao-pill-green' : 'sgao-pill-orange'}" style="font-size:10px">Score <t t-esc="v.score"/>%</span>
+                      <t t-if="v.is_bailleur"><span class="sgao-pill sgao-pill-purple" style="font-size:10px">Bailleur</span></t>
+                    </div>
+                  </div>
+                  <button class="sgao-btn sgao-btn-primary sgao-btn-xs" t-on-click="() => this.importVeille(v.id)">Importer →</button>
+                </div>
+              </t>
+            </div>
+            <!-- Formulaire enregistrement -->
+            <div class="sgao-card">
+              <div class="sgao-card-head"><div class="sgao-card-icon">➕</div><div><div class="sgao-card-title">Enregistrer un AO manuellement</div><div class="sgao-card-sub">Télécharger les pièces (CPS, RC, CCAP…)</div></div></div>
+              <div class="sgao-card-body">
+                <div class="sgao-g2" style="margin-bottom:10px">
+                  <div class="sgao-fg"><label class="sgao-lbl">Source *</label><select class="sgao-ctrl"><option>Maroc Business</option><option>ONEE</option><option>BAD</option><option>Banque Mondiale</option><option>PNUD</option><option>UE</option></select></div>
+                  <div class="sgao-fg"><label class="sgao-lbl">Référence AO *</label><input class="sgao-ctrl" type="text" placeholder="AO-2026-XXX"/></div>
+                </div>
+                <div class="sgao-fg" style="margin-bottom:10px"><label class="sgao-lbl">Objet du marché *</label><input class="sgao-ctrl" type="text" placeholder="Description…"/></div>
+                <div class="sgao-g2" style="margin-bottom:10px">
+                  <div class="sgao-fg"><label class="sgao-lbl">Maître d'ouvrage</label><input class="sgao-ctrl" type="text" placeholder="Organisme…"/></div>
+                  <div class="sgao-fg"><label class="sgao-lbl">Budget estimé (MAD)</label><input class="sgao-ctrl" type="number" placeholder="0"/></div>
+                </div>
+                <div class="sgao-g2" style="margin-bottom:10px">
+                  <div class="sgao-fg"><label class="sgao-lbl">Date limite</label><input class="sgao-ctrl" type="date"/></div>
+                  <div class="sgao-fg"><label class="sgao-lbl">Domaine</label><select class="sgao-ctrl"><option>Hydraulique</option><option>Assainissement</option><option>Infrastructure</option><option>Géotechnique</option><option>Environnement</option></select></div>
+                </div>
+                <div class="sgao-fg" style="margin-bottom:14px">
+                  <label class="sgao-lbl">Pièces DAO (CPS, RC, CCAP…)</label>
+                  <div class="sgao-upload-zone">
+                    <div style="font-size:20px;margin-bottom:6px">📁</div>
+                    <div style="font-size:12.5px;font-weight:600;color:#3A5568">Déposer les fichiers ici</div>
+                    <div style="font-size:11px;color:#7A99AB;margin-top:3px">PDF, DOCX — max 50 Mo</div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px">
+                  <button class="sgao-btn sgao-btn-primary" t-on-click="openForm">Enregistrer et transmettre à la DG</button>
+                  <button class="sgao-btn sgao-btn-outline">Brouillon</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Colonne droite -->
+          <div>
+            <div class="sgao-card">
+              <div class="sgao-card-head"><div class="sgao-card-title">Filtres IA</div></div>
+              <div class="sgao-card-body" style="display:flex;flex-direction:column;gap:11px">
+                <div class="sgao-fg"><label class="sgao-lbl">Domaine</label><select class="sgao-ctrl" t-on-change="onFilterChange"><option>Tous</option><option>Hydraulique &amp; Eau</option><option>Assainissement</option><option>Infrastructure</option></select></div>
+                <div class="sgao-fg"><label class="sgao-lbl">Source</label><select class="sgao-ctrl"><option>Toutes</option><option>Maroc Business</option><option>Banque Mondiale</option><option>BAD</option></select></div>
+                <div class="sgao-fg"><label class="sgao-lbl">Score min.</label><select class="sgao-ctrl"><option>Tous scores</option><option>≥ 60%</option><option>≥ 75%</option><option>≥ 85%</option></select></div>
+                <button class="sgao-btn sgao-btn-primary" style="width:100%;justify-content:center" t-on-click="syncVeille">Appliquer</button>
+              </div>
+            </div>
+            <div class="sgao-card">
+              <div class="sgao-card-head"><div class="sgao-card-title">Plateformes de veille</div></div>
+              <div class="sgao-card-body" style="display:flex;flex-direction:column;gap:8px">
+                <t t-foreach="state.plateformes" t-as="p" t-key="p.name">
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#EEF3F7;border-radius:8px">
+                    <div><div style="font-size:12.5px;font-weight:600"><t t-esc="p.name"/></div><div style="font-size:10.5px;color:#7A99AB"><t t-esc="p.sync"/></div></div>
+                    <span t-attf-class="sgao-pill #{p.actif ? 'sgao-pill-green' : 'sgao-pill-orange'}"><t t-esc="p.actif ? 'Actif' : 'MAJ dispo'"/></span>
+                  </div>
+                </t>
+              </div>
+            </div>
+            <div class="sgao-card">
+              <div class="sgao-card-head"><div class="sgao-card-title">Derniers AOs enregistrés</div></div>
+              <div style="padding:0 16px">
+                <t t-foreach="state.derniers" t-as="o" t-key="o.id">
+                  <div class="sgao-info-row">
+                    <span class="sgao-info-lbl sgao-t-ref"><t t-esc="o.code_affaire or o.reference"/></span>
+                    <span class="sgao-info-val">
+                      <span t-attf-class="sgao-pill #{o.statut_class}" style="font-size:10.5px"><t t-esc="o.statut_label"/></span>
+                    </span>
+                  </div>
+                </t>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</t>
+
+<!-- ═══════════════════════════════════════════════════════
+     DTS — Validateur Budgétaire
+═══════════════════════════════════════════════════════ -->
+<t t-name="sgao_frontend.DashboardDTS">
+  <div class="sgao-app">
+    <aside class="sgao-sidebar">
+      <div class="sgao-sb-logo"><div class="sgao-sb-logo-box"><div class="sgao-sb-logo-icon">AO</div><div><div class="sgao-sb-logo-name">SGAO</div><div class="sgao-sb-logo-sub">CID · GESTION DES AO</div></div></div></div>
+      <nav class="sgao-sb-nav">
+        <div class="sgao-sb-section">Évaluation DTS</div>
+        <div class="sgao-sb-item active"><span class="sgao-sb-icon">🔬</span><span>À évaluer (≥5M)</span><span class="sgao-sb-badge sgao-sb-badge-red"><t t-esc="state.kpi.a_evaluer"/></span></div>
+        <div class="sgao-sb-item"><span class="sgao-sb-icon">✅</span><span>Avis GO émis</span><span class="sgao-sb-badge"><t t-esc="state.kpi.go_emis"/></span></div>
+        <div class="sgao-sb-item"><span class="sgao-sb-icon">❌</span><span>Avis NOT GO émis</span><span class="sgao-sb-badge"><t t-esc="state.kpi.nogo_emis"/></span></div>
+        <div class="sgao-sb-item" t-on-click="openChatbot"><span class="sgao-sb-icon">💬</span><span>ChatBot DAO (IA)</span></div>
+      </nav>
+      <div class="sgao-sb-footer"><div class="sgao-sb-profile"><div class="sgao-sb-avatar" style="background:#7C3AED">DTS</div><div><div class="sgao-sb-pname"><t t-esc="state.userName"/></div><div class="sgao-sb-prole">Dir. Technique et Scientifique</div></div></div></div>
+    </aside>
+    <div class="sgao-main">
+      <div class="sgao-topbar">
+        <div><div class="sgao-tb-sub">DTS · Validateur Budgétaire</div><div class="sgao-tb-title">Évaluation des opportunités ≥ 5M MAD</div></div>
+        <div class="sgao-tb-right"><span class="sgao-pill sgao-pill-orange"><t t-esc="state.kpi.a_evaluer"/> en attente</span></div>
+      </div>
+      <div class="sgao-content">
+        <div class="sgao-alert sgao-alert-warn">Seuls les AOs dont le budget dépasse <strong>5 000 000 MAD</strong> nécessitent un avis GO / NOT GO de la DTS avant validation par la Direction Générale.</div>
+        <div class="sgao-kpi-row" style="grid-template-columns:repeat(4,1fr)">
+          <div class="sgao-kpi"><div class="sgao-kpi-lbl">À évaluer</div><div class="sgao-kpi-val" style="color:#C4620C"><t t-esc="state.kpi.a_evaluer"/></div><div class="sgao-kpi-sub">Budget > 5M MAD</div><div class="sgao-kpi-stripe" style="background:#C4620C"/></div>
+          <div class="sgao-kpi"><div class="sgao-kpi-lbl">Avis GO</div><div class="sgao-kpi-val" style="color:#16a34a"><t t-esc="state.kpi.go_emis"/></div><div class="sgao-kpi-sub">Ce trimestre</div><div class="sgao-kpi-stripe" style="background:#16a34a"/></div>
+          <div class="sgao-kpi"><div class="sgao-kpi-lbl">Avis NOT GO</div><div class="sgao-kpi-val" style="color:#C62828"><t t-esc="state.kpi.nogo_emis"/></div><div class="sgao-kpi-sub">Ce trimestre</div><div class="sgao-kpi-stripe" style="background:#C62828"/></div>
+          <div class="sgao-kpi"><div class="sgao-kpi-lbl">Valeur évaluée</div><div class="sgao-kpi-val" style="color:#1D7EA5"><t t-esc="state.kpi.valeur_m"/>M</div><div class="sgao-kpi-sub">MAD analysés</div><div class="sgao-kpi-stripe" style="background:#1D7EA5"/></div>
+        </div>
+        <div class="sgao-card">
+          <div class="sgao-card-head"><div class="sgao-card-icon">🔬</div><div><div class="sgao-card-title">Opportunités en attente d'évaluation DTS</div></div></div>
+          <div class="sgao-tbl-head" style="grid-template-columns:90px minmax(0,1fr) 110px 130px 80px 90px">
+            <div>Code Affaire</div><div>Objet</div><div>Budget</div><div>Maître d'ouvrage</div><div>Échéance</div><div>Action</div>
+          </div>
+          <t t-foreach="state.oppBudget" t-as="opp" t-key="opp.id">
+            <div role="row" tabindex="0" class="sgao-tbl-row" style="grid-template-columns:90px minmax(0,1fr) 110px 130px 80px 90px">
+              <div class="sgao-t-ref"><t t-esc="opp.code_affaire or opp.reference or '—'"/></div>
+              <div><div class="sgao-t-name"><t t-esc="opp.objet"/></div><div class="sgao-t-sub"><t t-esc="opp.domaine"/></div></div>
+              <div><span t-attf-class="sgao-pill #{opp.budget_class}" style="font-size:10.5px"><t t-esc="opp.budget_fmt"/></span></div>
+              <div style="font-size:12px"><t t-esc="opp.client"/></div>
+              <div><span t-attf-class="sgao-dl #{opp.urgence_class}"><t t-esc="opp.jours"/>j</span></div>
+              <div>
+                <t t-if="opp.avis_emis">
+                  <span class="sgao-pill sgao-pill-green" style="font-size:10px">GO émis</span>
+                </t>
+                <t t-else="">
+                  <button class="sgao-btn sgao-btn-warn sgao-btn-xs" t-on-click="() => this.evaluer(opp)">Évaluer</button>
+                </t>
+              </div>
+            </div>
+          </t>
+        </div>
+        <!-- Formulaire évaluation -->
+        <div class="sgao-card" t-if="state.oppEnEvaluation">
+          <div class="sgao-card-head"><div class="sgao-card-icon">📝</div><div><div class="sgao-card-title">Formulaire d'évaluation — <t t-esc="state.oppEnEvaluation.reference"/></div><div class="sgao-card-sub">Capacités techniques, humaines et risques</div></div></div>
+          <div class="sgao-card-body">
+            <div class="sgao-g2" style="margin-bottom:12px">
+              <div class="sgao-fg"><label class="sgao-lbl">Capacité technique</label><select class="sgao-ctrl"><option>Suffisante</option><option>Insuffisante</option><option>Partielle — sous-traitance</option></select></div>
+              <div class="sgao-fg"><label class="sgao-lbl">Ressources humaines</label><select class="sgao-ctrl"><option>Disponibles en interne</option><option>À recruter</option><option>Sous-traitance requise</option></select></div>
+              <div class="sgao-fg"><label class="sgao-lbl">Complexité</label><select class="sgao-ctrl"><option>Standard</option><option>Élevée</option><option>Très élevée</option></select></div>
+              <div class="sgao-fg"><label class="sgao-lbl">Délai (mois)</label><input class="sgao-ctrl" type="number" placeholder="18"/></div>
+            </div>
+            <div class="sgao-g2" style="margin-bottom:14px">
+              <div class="sgao-fg"><label class="sgao-lbl">Risques techniques identifiés</label><textarea class="sgao-ctrl" rows="3"/></div>
+              <div class="sgao-fg"><label class="sgao-lbl">Justification de l'avis</label><textarea class="sgao-ctrl" rows="3"/></div>
+            </div>
+            <div style="display:flex;gap:9px">
+              <button class="sgao-btn sgao-btn-go" t-on-click="emettrGO">Émettre avis GO</button>
+              <button class="sgao-btn sgao-btn-nogo" t-on-click="emettrNOGO">Émettre avis NOT GO</button>
+              <button class="sgao-btn sgao-btn-outline" t-on-click="() => { state.oppEnEvaluation = null; }">Annuler</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</t>
+
+<!-- ═══════════════════════════════════════════════════════
+     DP — Responsable de Pôle
+═══════════════════════════════════════════════════════ -->
+<t t-name="sgao_frontend.DashboardDP">
+  <div class="sgao-app">
+    <aside class="sgao-sidebar">
+      <div class="sgao-sb-logo"><div class="sgao-sb-logo-box"><div class="sgao-sb-logo-icon">AO</div><div><div class="sgao-sb-logo-name">SGAO</div><div class="sgao-sb-logo-sub">CID · GESTION DES AO</div></div></div></div>
+      <nav class="sgao-sb-nav">
+        <div class="sgao-sb-section">Gestion du pôle</div>
+        <div class="sgao-sb-item active"><span class="sgao-sb-icon">🏛</span><span>Tableau de bord</span></div>
+        <div class="sgao-sb-item" t-on-click="openMesOpp"><span class="sgao-sb-icon">📋</span><span>Mes opportunités</span><span class="sgao-sb-badge"><t t-esc="state.kpi.total"/></span></div>
+        <div class="sgao-sb-item" t-on-click="openAAffecter"><span class="sgao-sb-icon">🔀</span><span>Affecter aux divisions</span><span class="sgao-sb-badge sgao-sb-badge-red"><t t-esc="state.kpi.a_affecter"/></span></div>
+        <div class="sgao-sb-item" t-on-click="openFiches"><span class="sgao-sb-icon">✍️</span><span>Fiches à signer</span><span class="sgao-sb-badge sgao-sb-badge-red"><t t-esc="state.kpi.fiches"/></span></div>
+        <div class="sgao-sb-item"><span class="sgao-sb-icon">🔄</span><span>Modifier décisions</span></div>
+        <div class="sgao-sb-item" t-on-click="openChatbot"><span class="sgao-sb-icon">💬</span><span>ChatBot DAO (IA)</span></div>
+      </nav>
+      <div class="sgao-sb-footer"><div class="sgao-sb-profile"><div class="sgao-sb-avatar" style="background:#0E7490">DP</div><div><div class="sgao-sb-pname"><t t-esc="state.userName"/></div><div class="sgao-sb-prole">Pôle CID</div></div></div></div>
+    </aside>
+    <div class="sgao-main">
+      <div class="sgao-topbar">
+        <div><div class="sgao-tb-sub">Responsable de Pôle</div><div class="sgao-tb-title">Coordination du Pôle</div></div>
+        <div class="sgao-tb-right">
+          <span class="sgao-pill sgao-pill-teal">Mon pôle</span>
+          <t t-if="state.kpi.a_affecter > 0"><span class="sgao-pill sgao-pill-red"><t t-esc="state.kpi.a_affecter"/> nouvelles</span></t>
+        </div>
+      </div>
+      <div class="sgao-content">
+        <div class="sgao-kpi-row" style="grid-template-columns:repeat(4,1fr)">
+          <div class="sgao-kpi"><div class="sgao-kpi-lbl">Affectées au pôle</div><div class="sgao-kpi-val"><t t-esc="state.kpi.total"/></div><div class="sgao-kpi-sub">En cours</div><div class="sgao-kpi-stripe" style="background:#0E7490"/></div>
+          <div class="sgao-kpi"><div class="sgao-kpi-lbl">À affecter</div><div class="sgao-kpi-val" style="color:#C4620C"><t t-esc="state.kpi.a_affecter"/></div><div class="sgao-kpi-sub">Nouvelles</div><div class="sgao-kpi-stripe" style="background:#C4620C"/></div>
+          <div class="sgao-kpi"><div class="sgao-kpi-lbl">Fiches à signer</div><div class="sgao-kpi-val" style="color:#C62828"><t t-esc="state.kpi.fiches"/></div><div class="sgao-kpi-sub">En attente DP</div><div class="sgao-kpi-stripe" style="background:#C62828"/></div>
+          <div class="sgao-kpi"><div class="sgao-kpi-lbl">Divisions</div><div class="sgao-kpi-val"><t t-esc="state.kpi.divisions"/></div><div class="sgao-kpi-sub">Dans le pôle</div><div class="sgao-kpi-stripe" style="background:#1A5472"/></div>
+        </div>
+        <div class="sgao-g2">
+          <div>
+            <!-- Affectation divisions -->
+            <div class="sgao-card">
+              <div class="sgao-card-head"><div class="sgao-card-icon">🔀</div><div><div class="sgao-card-title">Affecter aux divisions du pôle</div><div class="sgao-card-sub">Nouvelles opportunités reçues de la DG</div></div><span class="sgao-pill sgao-pill-orange"><t t-esc="state.kpi.a_affecter"/> nouvelles</span></div>
+              <div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px">
+                <t t-foreach="state.oppAAffecter" t-as="opp" t-key="opp.id">
+                  <div style="padding:12px;border:1px solid #DDE8EE;border-radius:9px">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+                      <div style="min-width:0;overflow:hidden">
+                        <div class="sgao-t-name"><t t-esc="opp.objet"/></div>
+                        <div class="sgao-t-sub sgao-t-ref"><t t-esc="opp.code_affaire or opp.reference"/> · <t t-esc="opp.client"/> · <span t-attf-class="sgao-dl #{opp.urgence_class}"><t t-esc="opp.jours"/>j</span></div>
+                      </div>
+                      <span class="sgao-pill sgao-pill-blue"><t t-esc="opp.budget_fmt"/> MAD</span>
+                    </div>
+                    <div style="display:flex;gap:8px;align-items:center">
+                      <select class="sgao-ctrl" style="flex:1"><option>Sélectionner division…</option><option>Division Hydraulique</option><option>Division Assainissement</option><option>Division Études</option></select>
+                      <button class="sgao-btn sgao-btn-primary sgao-btn-sm" t-on-click="() => this.affecterDivision(opp.id)">Affecter</button>
+                    </div>
+                  </div>
+                </t>
+                <t t-if="state.oppAAffecter.length === 0">
+                  <div style="text-align:center;padding:20px;color:#7A99AB;font-size:12px">Toutes les opportunités ont été affectées.</div>
+                </t>
+              </div>
+            </div>
+            <!-- Modifier décision -->
+            <div class="sgao-card">
+              <div class="sgao-card-head"><div class="sgao-card-icon">🔄</div><div><div class="sgao-card-title">Modifier décision de soumission</div><div class="sgao-card-sub">Révision managériale</div></div></div>
+              <div class="sgao-tbl-head" style="grid-template-columns:90px minmax(0,1fr) 70px 100px 150px">
+                <div>Réf.</div><div>Objet</div><div>Déc. Ing.</div><div>Révision DP</div><div>Motif</div>
+              </div>
+              <t t-foreach="state.oppDecisions" t-as="opp" t-key="opp.id">
+                <div role="row" tabindex="0" class="sgao-tbl-row" style="grid-template-columns:90px minmax(0,1fr) 70px 100px 150px">
+                  <div class="sgao-t-ref"><t t-esc="opp.code_affaire or opp.reference or '—'"/></div>
+                  <div><div class="sgao-t-name"><t t-esc="opp.objet"/></div></div>
+                  <div><span t-attf-class="sgao-pill #{opp.dec_class}" style="font-size:10px"><t t-esc="opp.decision_label"/></span></div>
+                  <div><select class="sgao-ctrl" style="padding:3px 6px;font-size:11px"><option>Maintenir</option><option>Inverser</option></select></div>
+                  <div><input class="sgao-ctrl" type="text" placeholder="Motif…" style="padding:4px 8px;font-size:11px"/></div>
+                </div>
+              </t>
+              <div style="padding:10px 14px;border-top:1px solid #DDE8EE"><button class="sgao-btn sgao-btn-primary sgao-btn-sm">Enregistrer les modifications</button></div>
+            </div>
+          </div>
+          <!-- Signatures DP -->
+          <div>
+            <div class="sgao-card">
+              <div class="sgao-card-head"><div class="sgao-card-icon">✍️</div><div><div class="sgao-card-title">Fiches DAO — Signature DP</div><div class="sgao-card-sub"><t t-esc="state.fiches.length"/> fiches en attente</div></div></div>
+              <div class="sgao-card-body" style="display:flex;flex-direction:column;gap:9px">
+                <t t-foreach="state.fiches" t-as="fiche" t-key="fiche.id">
+                  <div style="padding:11px;background:#EEF3F7;border-radius:9px">
+                    <div style="margin-bottom:8px">
+                      <div class="sgao-t-name"><t t-esc="fiche.opp_ref"/> — <t t-esc="fiche.opp_objet"/></div>
+                      <div class="sgao-t-sub"><t t-esc="fiche.evaluateur"/> · <span style="color:#16a34a;font-weight:600">GO</span> · CD signé</div>
+                    </div>
+                    <div style="display:flex;gap:6px">
+                      <button class="sgao-btn sgao-btn-outline sgao-btn-xs" t-on-click="() => this.openFiche(fiche.id)">Prévisualiser</button>
+                      <button class="sgao-btn sgao-btn-primary sgao-btn-xs" t-on-click="() => this.signerFiche(fiche.id)">✍ Signer</button>
+                    </div>
+                  </div>
+                </t>
+              </div>
+            </div>
+            <!-- Circuit signature -->
+            <div class="sgao-card" t-if="state.ficheExemple">
+              <div class="sgao-card-head"><div class="sgao-card-title">Circuit de signature — <t t-esc="state.ficheExemple.opp_ref"/></div></div>
+              <div class="sgao-sig-grid" style="grid-template-columns:1fr 1fr">
+                <div class="sgao-sig-card done"><div class="sgao-sig-num">1</div><div class="sgao-sig-role">Ingénieur</div><div class="sgao-sig-who"><t t-esc="state.ficheExemple.evaluateur"/></div><span class="sgao-sig-tag sgao-tag-done">✓ Signé</span></div>
+                <div class="sgao-sig-card done"><div class="sgao-sig-num">2</div><div class="sgao-sig-role">Chef Division</div><div class="sgao-sig-who">Div. concernée</div><span class="sgao-sig-tag sgao-tag-done">✓ Signé</span></div>
+                <div class="sgao-sig-card pending"><div class="sgao-sig-num">3</div><div class="sgao-sig-role">Resp. Pôle</div><div class="sgao-sig-who">Vous</div><span class="sgao-sig-tag sgao-tag-pending">En attente</span></div>
+                <div class="sgao-sig-card wait"><div class="sgao-sig-num">4</div><div class="sgao-sig-role">Direction Générale</div><div class="sgao-sig-who">Directeur Général</div><span class="sgao-sig-tag sgao-tag-wait">En attente</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</t>
+
+<!-- ═══════════════════════════════════════════════════════
+     CD — Chef de Division
+═══════════════════════════════════════════════════════ -->
+<t t-name="sgao_frontend.DashboardCD">
+  <div class="sgao-app">
+    <aside class="sgao-sidebar">
+      <div class="sgao-sb-logo"><div class="sgao-sb-logo-box"><div class="sgao-sb-logo-icon">AO</div><div><div class="sgao-sb-logo-name">SGAO</div><div class="sgao-sb-logo-sub">CID · GESTION DES AO</div></div></div></div>
+      <nav class="sgao-sb-nav">
+        <div class="sgao-sb-section">Ma division</div>
+        <div class="sgao-sb-item active"><span class="sgao-sb-icon">📐</span><span>Tableau de bord</span></div>
+        <div class="sgao-sb-item" t-on-click="openMesOpp"><span class="sgao-sb-icon">📋</span><span>AOs reçus</span><span class="sgao-sb-badge"><t t-esc="state.kpi.total"/></span></div>
+        <div class="sgao-sb-item"><span class="sgao-sb-icon">👤</span><span>Affecter ingénieurs</span><span class="sgao-sb-badge sgao-sb-badge-red"><t t-esc="state.kpi.a_affecter"/></span></div>
+        <div class="sgao-sb-item" t-on-click="openFiches"><span class="sgao-sb-icon">✍️</span><span>Fiches à signer</span><span class="sgao-sb-badge sgao-sb-badge-red"><t t-esc="state.kpi.fiches"/></span></div>
+        <div class="sgao-sb-item"><span class="sgao-sb-icon">📊</span><span>Suivi ingénieurs</span></div>
+        <div class="sgao-sb-item" t-on-click="openChatbot"><span class="sgao-sb-icon">💬</span><span>ChatBot DAO (IA)</span></div>
+      </nav>
+      <div class="sgao-sb-footer"><div class="sgao-sb-profile"><div class="sgao-sb-avatar" style="background:#1D7EA5">CD</div><div><div class="sgao-sb-pname"><t t-esc="state.userName"/></div><div class="sgao-sb-prole">Division Hydraulique</div></div></div></div>
+    </aside>
+    <div class="sgao-main">
+      <div class="sgao-topbar">
+        <div><div class="sgao-tb-sub">Chef de Division · Hydraulique</div><div class="sgao-tb-title">Coordination — Ma Division</div></div>
+        <div class="sgao-tb-right"><span class="sgao-pill sgao-pill-teal"><t t-esc="state.kpi.ingenieurs"/> ingénieurs disponibles</span></div>
+      </div>
+      <div class="sgao-content">
+        <div class="sgao-kpi-row" style="grid-template-columns:repeat(4,1fr)">
+          <div class="sgao-kpi"><div class="sgao-kpi-lbl">AOs reçus</div><div class="sgao-kpi-val"><t t-esc="state.kpi.total"/></div><div class="sgao-kpi-sub">À la division</div><div class="sgao-kpi-stripe" style="background:#1A5472"/></div>
+          <div class="sgao-kpi"><div class="sgao-kpi-lbl">En analyse</div><div class="sgao-kpi-val" style="color:#C4620C"><t t-esc="state.kpi.en_analyse"/></div><div class="sgao-kpi-sub">Par les ingénieurs</div><div class="sgao-kpi-stripe" style="background:#C4620C"/></div>
+          <div class="sgao-kpi"><div class="sgao-kpi-lbl">Fiches complètes</div><div class="sgao-kpi-val" style="color:#16a34a"><t t-esc="state.kpi.fiches"/></div><div class="sgao-kpi-sub">À signer</div><div class="sgao-kpi-stripe" style="background:#16a34a"/></div>
+          <div class="sgao-kpi"><div class="sgao-kpi-lbl">Ingénieurs</div><div class="sgao-kpi-val"><t t-esc="state.kpi.ingenieurs"/></div><div class="sgao-kpi-sub">Dans la division</div><div class="sgao-kpi-stripe" style="background:#0E7490"/></div>
+        </div>
+        <div class="sgao-g2">
+          <div>
+            <!-- Affectation ingénieurs -->
+            <div class="sgao-card">
+              <div class="sgao-card-head"><div class="sgao-card-icon">👤</div><div><div class="sgao-card-title">Affecter à un ingénieur</div><div class="sgao-card-sub">Assigner les AOs</div></div></div>
+              <div class="sgao-tbl-head" style="grid-template-columns:90px minmax(0,1fr) 65px minmax(0,1fr) 70px">
+                <div>Réf.</div><div>Objet</div><div>Délai</div><div>Ingénieur</div><div></div>
+              </div>
+              <t t-foreach="state.opps" t-as="opp" t-key="opp.id">
+                <div role="row" tabindex="0" class="sgao-tbl-row" style="grid-template-columns:90px minmax(0,1fr) 65px minmax(0,1fr) 70px">
+                  <div class="sgao-t-ref"><t t-esc="opp.code_affaire or opp.reference or '—'"/></div>
+                  <div><div class="sgao-t-name"><t t-esc="opp.objet"/></div><div class="sgao-t-sub"><t t-esc="opp.client"/></div></div>
+                  <div><span t-attf-class="sgao-dl #{opp.urgence_class}"><t t-esc="opp.jours"/>j</span></div>
+                  <div>
+                    <t t-if="opp.evaluateur_id">
+                      <span style="font-size:12.5px;font-weight:600;color:#3A5568"><t t-esc="opp.evaluateur_nom"/></span>
+                    </t>
+                    <t t-else="">
+                      <select class="sgao-ctrl" style="padding:4px 6px;font-size:11px">
+                        <option>Sélectionner…</option>
+                        <t t-foreach="state.ingenieurs" t-as="ing" t-key="ing.id">
+                          <option t-att-value="ing.id"><t t-esc="ing.name"/></option>
+                        </t>
+                      </select>
+                    </t>
+                  </div>
+                  <div>
+                    <t t-if="opp.evaluateur_id">
+                      <span t-attf-class="sgao-pill #{opp.statut_class}" style="font-size:10px"><t t-esc="opp.statut_label"/></span>
+                    </t>
+                    <t t-else="">
+                      <button class="sgao-btn sgao-btn-primary sgao-btn-xs" t-on-click="() => this.affecterIngenieur(opp.id)">Affecter</button>
+                    </t>
+                  </div>
+                </div>
+              </t>
+            </div>
+            <!-- Suivi ingénieurs -->
+            <div class="sgao-card">
+              <div class="sgao-card-head"><div class="sgao-card-title">Suivi des ingénieurs</div></div>
+              <div class="sgao-card-body">
+                <t t-foreach="state.ingenieurs" t-as="ing" t-key="ing.id">
+                  <div style="display:flex;align-items:center;gap:9px;margin-bottom:8px">
+                    <div style="font-size:11.5px;color:#3A5568;min-width:110px"><t t-esc="ing.name"/></div>
+                    <div style="flex:1;height:16px;background:#EEF3F7;border-radius:4px;overflow:hidden">
+                      <div t-attf-style="height:100%;border-radius:4px;background:#1D7EA5;width:{{ing.charge_pct}}%;display:flex;align-items:center;padding-left:6px">
+                        <span style="font-size:10px;font-weight:700;color:#fff"><t t-esc="ing.nb_opp"/> AOs</span>
+                      </div>
+                    </div>
+                    <span t-attf-class="sgao-dl #{ing.charge_pct > 60 ? 'sgao-dl-warn' : 'sgao-dl-ok'}" style="font-size:10px">
+                      <t t-esc="ing.charge_pct > 60 ? 'Chargé' : 'Dispo'"/>
+                    </span>
+                  </div>
+                </t>
+              </div>
+            </div>
+          </div>
+          <!-- Signatures CD -->
+          <div>
+            <div class="sgao-card">
+              <div class="sgao-card-head"><div class="sgao-card-icon">✍️</div><div><div class="sgao-card-title">Fiches DAO — Signature CD</div><div class="sgao-card-sub">Analyses complètes à signer</div></div></div>
+              <div class="sgao-card-body" style="display:flex;flex-direction:column;gap:9px">
+                <t t-foreach="state.fiches" t-as="fiche" t-key="fiche.id">
+                  <div style="padding:11px;background:#EEF3F7;border-radius:9px">
+                    <div style="margin-bottom:8px">
+                      <div class="sgao-t-name"><t t-esc="fiche.opp_ref"/> — <t t-esc="fiche.opp_objet"/></div>
+                      <div class="sgao-t-sub"><t t-esc="fiche.evaluateur"/> · <span style="color:#16a34a;font-weight:600">GO</span> · Soumis <t t-esc="fiche.date_creation"/></div>
+                    </div>
+                    <div style="display:flex;gap:6px">
+                      <button class="sgao-btn sgao-btn-outline sgao-btn-xs" t-on-click="() => this.openFiche(fiche.id)">Prévisualiser</button>
+                      <button class="sgao-btn sgao-btn-primary sgao-btn-xs" t-on-click="() => this.signerFiche(fiche.id)">✍ Signer</button>
+                    </div>
+                  </div>
+                </t>
+              </div>
+            </div>
+            <div class="sgao-card" t-if="state.ficheExemple">
+              <div class="sgao-card-head"><div class="sgao-card-title">Circuit signature — <t t-esc="state.ficheExemple.opp_ref"/></div></div>
+              <div class="sgao-sig-grid" style="grid-template-columns:1fr 1fr">
+                <div class="sgao-sig-card done"><div class="sgao-sig-num">1</div><div class="sgao-sig-role">Ingénieur</div><div class="sgao-sig-who"><t t-esc="state.ficheExemple.evaluateur"/></div><span class="sgao-sig-tag sgao-tag-done">✓ Signé</span></div>
+                <div class="sgao-sig-card pending"><div class="sgao-sig-num">2</div><div class="sgao-sig-role">Chef Division</div><div class="sgao-sig-who">Vous</div><span class="sgao-sig-tag sgao-tag-pending">En attente</span></div>
+                <div class="sgao-sig-card wait"><div class="sgao-sig-num">3</div><div class="sgao-sig-role">Resp. Pôle</div><div class="sgao-sig-who">Directeur Pôle</div><span class="sgao-sig-tag sgao-tag-wait">En attente</span></div>
+                <div class="sgao-sig-card wait"><div class="sgao-sig-num">4</div><div class="sgao-sig-role">Direction Générale</div><div class="sgao-sig-who">DG</div><span class="sgao-sig-tag sgao-tag-wait">En attente</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</t>
+
+<!-- ═══════════════════════════════════════════════════════
+     INGÉNIEUR — Évaluateur
+═══════════════════════════════════════════════════════ -->
+<t t-name="sgao_frontend.DashboardING">
+  <div class="sgao-app">
+    <aside class="sgao-sidebar">
+      <div class="sgao-sb-logo"><div class="sgao-sb-logo-box"><div class="sgao-sb-logo-icon">AO</div><div><div class="sgao-sb-logo-name">SGAO</div><div class="sgao-sb-logo-sub">CID · GESTION DES AO</div></div></div></div>
+      <nav class="sgao-sb-nav">
+        <div class="sgao-sb-section">Mes missions</div>
+        <div class="sgao-sb-item active"><span class="sgao-sb-icon">⚙️</span><span>Mes opportunités</span><span class="sgao-sb-badge sgao-sb-badge-red"><t t-esc="state.kpi.total"/></span></div>
+        <div class="sgao-sb-item"><span class="sgao-sb-icon">📄</span><span>Fiche analyse DAO</span></div>
+        <div class="sgao-sb-section">Outils</div>
+        <div class="sgao-sb-item" t-on-click="openChatbot"><span class="sgao-sb-icon">💬</span><span>ChatBot DAO (IA)</span><span class="sgao-sb-badge" style="background:#EDE9FE;color:#7C3AED">IA</span></div>
+        <div class="sgao-sb-item"><span class="sgao-sb-icon">📥</span><span>Télécharger fiches</span></div>
+      </nav>
+      <div class="sgao-sb-footer"><div class="sgao-sb-profile"><div class="sgao-sb-avatar" style="background:#16a34a">ING</div><div><div class="sgao-sb-pname"><t t-esc="state.userName"/></div><div class="sgao-sb-prole">Ingénieur Évaluateur</div></div></div></div>
+    </aside>
+    <div class="sgao-main">
+      <div class="sgao-topbar">
+        <div><div class="sgao-tb-sub">Ingénieur Évaluateur</div><div class="sgao-tb-title">Analyse des dossiers DAO</div></div>
+        <div class="sgao-tb-right">
+          <span class="sgao-pill sgao-pill-orange"><t t-esc="state.kpi.total"/> AOs à analyser</span>
+          <span class="sgao-pill sgao-pill-green"><t t-esc="state.kpi.pct_go"/>% GO · ce semestre</span>
+        </div>
+      </div>
+      <div class="sgao-content">
+        <div class="sgao-g2l">
+          <!-- Liste AOs -->
+          <div>
+            <div class="sgao-card">
+              <div class="sgao-card-head"><div class="sgao-card-icon">📋</div><div><div class="sgao-card-title">Mes opportunités affectées</div></div></div>
+              <div style="display:flex;flex-direction:column">
+                <t t-foreach="state.opps" t-as="opp" t-key="opp.id">
+                  <div t-attf-style="padding:12px 14px;border-bottom:1px solid #DDE8EE;cursor:pointer;{{opp_index === 0 ? 'background:#EBF5FF;border-left:3px solid #1D7EA5;' : ''}}"
+                       t-on-click="() => this.selectOpp(opp)">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                      <span class="sgao-t-ref"><t t-esc="opp.code_affaire or opp.reference or '—'"/></span>
+                      <span t-attf-class="sgao-dl #{opp.urgence_class}"><t t-esc="opp.jours"/>j</span>
+                    </div>
+                    <div class="sgao-t-name" style="font-size:12px"><t t-esc="opp.objet"/></div>
+                    <div class="sgao-t-sub"><t t-esc="opp.client"/> · <t t-esc="opp.budget_fmt"/> MAD</div>
+                    <button t-attf-class="sgao-btn #{opp.urgence_class === 'sgao-dl-urg' ? 'sgao-btn-warn' : opp_index === 0 ? 'sgao-btn-primary' : 'sgao-btn-outline'} sgao-btn-xs" style="margin-top:8px"
+                            t-on-click="() => this.selectOpp(opp)">
+                      <t t-esc="opp.urgence_class === 'sgao-dl-urg' ? 'Urgent →' : opp_index === 0 ? 'Analyser →' : 'Ouvrir'"/>
+                    </button>
+                  </div>
+                </t>
+              </div>
+            </div>
+            <!-- Mes indicateurs -->
+            <div class="sgao-card">
+              <div class="sgao-card-head"><div class="sgao-card-title">Mes indicateurs</div></div>
+              <div class="sgao-card-body">
+                <div class="sgao-info-row"><span class="sgao-info-lbl">Total AOs analysés</span><span class="sgao-info-val"><t t-esc="state.kpi.analyses"/></span></div>
+                <div class="sgao-info-row"><span class="sgao-info-lbl">Décisions GO</span><span class="sgao-info-val" style="color:#16a34a"><t t-esc="state.kpi.go"/> (<t t-esc="state.kpi.pct_go"/>%)</span></div>
+                <div class="sgao-info-row"><span class="sgao-info-lbl">Décisions NOT GO</span><span class="sgao-info-val" style="color:#C62828"><t t-esc="state.kpi.nogo"/> (<t t-esc="state.kpi.pct_nogo"/>%)</span></div>
+                <div class="sgao-info-row"><span class="sgao-info-lbl">Fiches téléchargées</span><span class="sgao-info-val"><t t-esc="state.kpi.fiches_dl"/></span></div>
+              </div>
+            </div>
+          </div>
+          <!-- Fiche analyse -->
+          <div>
+            <t t-if="state.oppSelectionnee">
+              <div class="sgao-card">
+                <div class="sgao-card-head">
+                  <div class="sgao-card-icon">📄</div>
+                  <div><div class="sgao-card-title">Fiche Analyse DAO — <t t-esc="state.oppSelectionnee.reference"/></div><div class="sgao-card-sub"><t t-esc="state.oppSelectionnee.objet"/> · <t t-esc="state.oppSelectionnee.budget_fmt"/> MAD</div></div>
+                  <span t-attf-class="sgao-dl #{state.oppSelectionnee.urgence_class}"><t t-esc="state.oppSelectionnee.jours"/>j</span>
+                </div>
+                <div class="sgao-card-body">
+                  <!-- Stepper -->
+                  <div class="sgao-stepper">
+                    <div class="sgao-step sgao-step-done"><div class="sgao-step-circle">✓</div><div class="sgao-step-lbl">Dossier reçu</div></div>
+                    <div class="sgao-step-line"/>
+                    <div class="sgao-step sgao-step-active"><div class="sgao-step-circle">2</div><div class="sgao-step-lbl">Analyse DAO</div></div>
+                    <div class="sgao-step-line"/>
+                    <div class="sgao-step"><div class="sgao-step-circle">3</div><div class="sgao-step-lbl">Décision GO/NGO</div></div>
+                    <div class="sgao-step-line"/>
+                    <div class="sgao-step"><div class="sgao-step-circle">4</div><div class="sgao-step-lbl">Signature</div></div>
+                  </div>
+                  <div class="sgao-g2" style="margin-bottom:10px">
+                    <div class="sgao-fg"><label class="sgao-lbl">Compétences techniques requises</label><textarea class="sgao-ctrl" rows="3"/></div>
+                    <div class="sgao-fg"><label class="sgao-lbl">Expériences similaires CID</label><textarea class="sgao-ctrl" rows="3"/></div>
+                  </div>
+                  <div class="sgao-g2" style="margin-bottom:10px">
+                    <div class="sgao-fg"><label class="sgao-lbl">Délai réalisation (mois)</label><input class="sgao-ctrl" type="number"/></div>
+                    <div class="sgao-fg"><label class="sgao-lbl">Effectif nécessaire</label><input class="sgao-ctrl" type="number"/></div>
+                    <div class="sgao-fg"><label class="sgao-lbl">Budget soumission (MAD)</label><input class="sgao-ctrl" type="number"/></div>
+                    <div class="sgao-fg"><label class="sgao-lbl">Taux de charge (%)</label><input class="sgao-ctrl" type="number"/></div>
+                  </div>
+                  <div class="sgao-fg" style="margin-bottom:14px"><label class="sgao-lbl">Analyse des risques</label><textarea class="sgao-ctrl" rows="3"/></div>
+                  <!-- Décision GO / NOT GO -->
+                  <div style="margin-bottom:14px">
+                    <div class="sgao-lbl" style="margin-bottom:9px">Décision de soumission</div>
+                    <div class="sgao-dc-grid">
+                      <div t-attf-class="sgao-dc {{state.decision === 'go' ? 'sgao-sel-go' : ''}}" t-on-click="() => { state.decision = 'go'; }">
+                        <div class="sgao-dc-ico" style="background:#E8F7EF">✅</div>
+                        <div class="sgao-dc-lbl" style="color:#16a34a">GO — Soumettre</div>
+                        <div class="sgao-dc-desc">L'opportunité est favorable</div>
+                      </div>
+                      <div t-attf-class="sgao-dc {{state.decision === 'nogo' ? 'sgao-sel-nogo' : ''}}" t-on-click="() => { state.decision = 'nogo'; }">
+                        <div class="sgao-dc-ico" style="background:#FEF0F0">❌</div>
+                        <div class="sgao-dc-lbl" style="color:#C62828">NOT GO — Abandonner</div>
+                        <div class="sgao-dc-desc">Ne correspond pas aux capacités</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:8px">
+                    <button class="sgao-btn sgao-btn-primary" t-on-click="enregistrerFiche">Enregistrer la fiche</button>
+                    <button class="sgao-btn sgao-btn-outline" t-on-click="telechargerFiche">📥 Télécharger PDF</button>
+                  </div>
+                </div>
+              </div>
+            </t>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</t>
+
+<!-- ═══════════════════════════════════════════════════════
+     CA — Cadre Administratif
+═══════════════════════════════════════════════════════ -->
+<t t-name="sgao_frontend.DashboardCA">
+  <div class="sgao-app">
+    <aside class="sgao-sidebar">
+      <div class="sgao-sb-logo"><div class="sgao-sb-logo-box"><div class="sgao-sb-logo-icon">AO</div><div><div class="sgao-sb-logo-name">SGAO</div><div class="sgao-sb-logo-sub">CID · GESTION DES AO</div></div></div></div>
+      <nav class="sgao-sb-nav">
+        <div class="sgao-sb-section">Archivage</div>
+        <div class="sgao-sb-item active"><span class="sgao-sb-icon">🗂</span><span>Tableau de bord</span></div>
+        <div class="sgao-sb-item" t-on-click="openFiches"><span class="sgao-sb-icon">📁</span><span>Fiches reçues</span><span class="sgao-sb-badge"><t t-esc="state.kpi.fiches"/></span></div>
+        <div class="sgao-sb-item"><span class="sgao-sb-icon">🔢</span><span>Codes affaire</span><span class="sgao-sb-badge"><t t-esc="state.kpi.codes"/></span></div>
+        <div class="sgao-sb-section">Suivi</div>
+        <div class="sgao-sb-item"><span class="sgao-sb-icon">📊</span><span>Circuit signature</span></div>
+      </nav>
+      <div class="sgao-sb-footer"><div class="sgao-sb-profile"><div class="sgao-sb-avatar" style="background:#7A99AB">CA</div><div><div class="sgao-sb-pname"><t t-esc="state.userName"/></div><div class="sgao-sb-prole">Archivage et Réception DAO</div></div></div></div>
+    </aside>
+    <div class="sgao-main">
+      <div class="sgao-topbar">
+        <div><div class="sgao-tb-sub">Cadre Administratif · Archivage</div><div class="sgao-tb-title">Réception et archivage des fiches DAO signées</div></div>
+      </div>
+      <div class="sgao-content">
+        <div class="sgao-alert sgao-alert-info">Dans le SGAO, le <strong>code affaire est généré automatiquement</strong> dès la première signature. Votre rôle est limité à la réception physique pour archivage.</div>
+        <div class="sgao-kpi-row" style="grid-template-columns:repeat(4,1fr)">
+          <div class="sgao-kpi"><div class="sgao-kpi-lbl">Fiches reçues</div><div class="sgao-kpi-val"><t t-esc="state.kpi.fiches"/></div><div class="sgao-kpi-sub">Ce mois</div><div class="sgao-kpi-stripe" style="background:#1A5472"/></div>
+          <div class="sgao-kpi"><div class="sgao-kpi-lbl">Archivées</div><div class="sgao-kpi-val" style="color:#16a34a"><t t-esc="state.kpi.archivees"/></div><div class="sgao-kpi-sub">100% traitées</div><div class="sgao-kpi-stripe" style="background:#16a34a"/></div>
+          <div class="sgao-kpi"><div class="sgao-kpi-lbl">Codes auto-générés</div><div class="sgao-kpi-val" style="color:#1D7EA5"><t t-esc="state.kpi.codes"/></div><div class="sgao-kpi-sub">Par le SGAO</div><div class="sgao-kpi-stripe" style="background:#1D7EA5"/></div>
+          <div class="sgao-kpi"><div class="sgao-kpi-lbl">Délai moyen</div><div class="sgao-kpi-val" style="color:#16a34a">0.5j</div><div class="sgao-kpi-sub">vs 3j manuel avant</div><div class="sgao-kpi-stripe" style="background:#16a34a"/></div>
+        </div>
+        <div class="sgao-g2">
+          <div>
+            <div class="sgao-card">
+              <div class="sgao-card-head"><div class="sgao-card-icon">📁</div><div><div class="sgao-card-title">Fiches DAO reçues — Archivage</div><div class="sgao-card-sub">Codes affaire générés automatiquement</div></div></div>
+              <div class="sgao-tbl-head" style="grid-template-columns:120px 90px 140px 90px 90px">
+                <div>Code Affaire</div><div>AO Réf.</div><div>Signataires</div><div>Reçue le</div><div>Statut</div>
+              </div>
+              <t t-foreach="state.fichesArchivage" t-as="f" t-key="f.id">
+                <div role="row" tabindex="0" class="sgao-tbl-row" style="grid-template-columns:120px 90px 140px 90px 90px">
+                  <div style="font-family:monospace;font-size:11px;font-weight:700;color:#1D7EA5"><t t-esc="f.code_affaire or 'En attente…'"/></div>
+                  <div class="sgao-t-ref"><t t-esc="f.opp_ref"/></div>
+                  <div style="font-size:11px;color:#7A99AB"><t t-esc="f.signataires"/></div>
+                  <div style="font-size:11.5px"><t t-esc="f.date_reception or '—'"/></div>
+                  <div><span t-attf-class="sgao-pill #{f.statut_class}" style="font-size:10px"><t t-esc="f.statut_label"/></span></div>
+                </div>
+              </t>
+            </div>
+            <!-- Génération auto code -->
+            <div class="sgao-card">
+              <div class="sgao-card-head"><div class="sgao-card-icon">🔢</div><div><div class="sgao-card-title">Génération automatique du code affaire</div></div></div>
+              <div class="sgao-card-body">
+                <div style="background:#EEF3F7;border-radius:9px;padding:12px;display:flex;align-items:center;gap:12px;margin-bottom:12px">
+                  <div style="font-family:monospace;font-size:18px;font-weight:800;color:#1D7EA5">AO/2026/0001</div>
+                  <div style="flex:1"><div style="font-size:11.5px;font-weight:600;color:#0D2233">Code généré automatiquement</div><div style="font-size:10.5px;color:#7A99AB">Déclenché à la 1ère signature électronique</div></div>
+                  <span class="sgao-pill sgao-pill-green" style="font-size:10px">✓ Auto</span>
+                </div>
+                <div class="sgao-info-row"><span class="sgao-info-lbl">Format</span><span class="sgao-info-val" style="font-family:monospace;font-size:11px">AO/YYYY/NNNN</span></div>
+                <div class="sgao-info-row"><span class="sgao-info-lbl">Déclencheur</span><span class="sgao-info-val">1ère signature électronique</span></div>
+                <div class="sgao-info-row"><span class="sgao-info-lbl">Saisie manuelle</span><span class="sgao-info-val" style="color:#16a34a">Supprimée ✓</span></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <!-- Circuit signature -->
+            <div class="sgao-card">
+              <div class="sgao-card-head"><div class="sgao-card-icon">🔄</div><div><div class="sgao-card-title">Circuit de signature — Suivi</div><div class="sgao-card-sub">Progression en temps réel</div></div></div>
+              <div style="padding:14px 16px">
+                <div class="sgao-wf">
+                  <div class="sgao-wf-item sgao-wf-done"><div class="sgao-wf-num">1</div>Ingénieur</div>
+                  <div class="sgao-wf-arrow">→</div>
+                  <div class="sgao-wf-item sgao-wf-done"><div class="sgao-wf-num">2</div>Chef Div.</div>
+                  <div class="sgao-wf-arrow">→</div>
+                  <div class="sgao-wf-item sgao-wf-done"><div class="sgao-wf-num">3</div>Resp. Pôle</div>
+                  <div class="sgao-wf-arrow">→</div>
+                  <div class="sgao-wf-item sgao-wf-done"><div class="sgao-wf-num">4</div>DG</div>
+                  <div class="sgao-wf-arrow">→</div>
+                  <div class="sgao-wf-item sgao-wf-active"><div class="sgao-wf-num">5</div>Archivage CA</div>
+                </div>
+              </div>
+              <div class="sgao-sig-grid">
+                <div class="sgao-sig-card done"><div class="sgao-sig-num">1</div><div class="sgao-sig-role">Ingénieur</div><div class="sgao-sig-who">Évaluateur</div><span class="sgao-sig-tag sgao-tag-done">✓ Signé</span></div>
+                <div class="sgao-sig-card done"><div class="sgao-sig-num">2</div><div class="sgao-sig-role">Chef Division</div><div class="sgao-sig-who">Division</div><span class="sgao-sig-tag sgao-tag-done">✓ Signé</span></div>
+                <div class="sgao-sig-card done"><div class="sgao-sig-num">3</div><div class="sgao-sig-role">Resp. Pôle</div><div class="sgao-sig-who">Directeur Pôle</div><span class="sgao-sig-tag sgao-tag-done">✓ Signé</span></div>
+                <div class="sgao-sig-card done"><div class="sgao-sig-num">4</div><div class="sgao-sig-role">DG</div><div class="sgao-sig-who">Directeur Général</div><span class="sgao-sig-tag sgao-tag-done">✓ Signé</span></div>
+              </div>
+            </div>
+            <!-- Avant/après -->
+            <div class="sgao-card">
+              <div class="sgao-card-head"><div class="sgao-card-title">Comparaison avant/après SGAO</div></div>
+              <div class="sgao-card-body">
+                <div style="background:#FEF0F0;border-radius:8px;padding:10px 12px;margin-bottom:8px">
+                  <div style="font-size:11.5px;font-weight:700;color:#C62828;margin-bottom:6px">❌ Avant SGAO (manuel)</div>
+                  <div style="font-size:11.5px;color:#3A5568;line-height:1.6">• Fichier DAO par email/physique<br/>• Code affaire saisi manuellement<br/>• Délai archivage : 3–5 jours<br/>• Risque perte / erreur saisie</div>
+                </div>
+                <div style="background:#E8F7EF;border-radius:8px;padding:10px 12px">
+                  <div style="font-size:11.5px;font-weight:700;color:#16a34a;margin-bottom:6px">✅ Avec SGAO (automatisé)</div>
+                  <div style="font-size:11.5px;color:#3A5568;line-height:1.6">• DAO centralisé, consultable par IA<br/>• Code affaire auto-généré ✓<br/>• Délai archivage : 0.5 jour<br/>• Traçabilité complète, zéro erreur</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</t>
+
+</templates>

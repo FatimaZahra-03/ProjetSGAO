@@ -1,0 +1,165 @@
+﻿<odoo>
+<data>
+<!--  Vue kanban Veille IA  -->
+<record id="view_veille_kanban" model="ir.ui.view">
+<field name="name">sgao.veille.kanban</field>
+<field name="model">sgao.veille</field>
+<field name="arch" type="xml">
+<kanban default_group_by="statut" quick_create="false" group_create="false" group_delete="false">
+<field name="name"/>
+<field name="source"/>
+<field name="domaine"/>
+<field name="score_pertinence"/>
+<field name="budget_estime_float"/>
+<field name="date_remise"/>
+<field name="statut"/>
+<field name="has_rc"/>
+<field name="has_cps"/>
+<field name="client"/>
+<templates>
+<t t-name="card">
+<div class="oe_kanban_card oe_kanban_global_click">
+<div class="d-flex justify-content-between align-items-start mb-1">
+<strong style="font-size:12px;">
+<field name="name"/>
+</strong>
+<span class="badge" t-attf-style="background: #{record.score_pertinence.raw_value >= 80 ? '#1D9E75' : record.score_pertinence.raw_value >= 60 ? '#BA7517' : '#999'}; color:white; font-size:11px;">
+<field name="score_pertinence"/>
+%
+</span>
+</div>
+<div class="text-muted" style="font-size:11px;">
+<field name="client"/>
+</div>
+<div class="mt-1">
+<span class="badge bg-secondary me-1" style="font-size:10px;">
+<field name="source"/>
+</span>
+<span class="badge bg-light text-dark" style="font-size:10px;">
+<field name="domaine"/>
+</span>
+</div>
+<div class="mt-1" style="font-size:11px;">
+Échéance :
+<strong>
+<field name="date_remise"/>
+</strong>
+</div>
+<div style="font-size:11px;">
+Budget :
+<field name="budget_estime_float"/>
+MAD
+</div>
+<div class="mt-1">
+<t t-if="record.has_rc.raw_value">
+<span class="badge bg-success me-1" style="font-size:10px;">RC ✓</span>
+</t>
+<t t-if="record.has_cps.raw_value">
+<span class="badge bg-success" style="font-size:10px;">CPS ✓</span>
+</t>
+</div>
+</div>
+</t>
+</templates>
+</kanban>
+</field>
+</record>
+<!--  Vue list Veille IA  -->
+<record id="view_veille_list" model="ir.ui.view">
+<field name="name">sgao.veille.list</field>
+<field name="model">sgao.veille</field>
+<field name="arch" type="xml">
+<list string="Veille IA" decoration-success="score_pertinence >= 80" decoration-warning="score_pertinence >= 60 and score_pertinence &lt; 80">
+<field name="name"/>
+<field name="source"/>
+<field name="type_ao"/>
+<field name="domaine"/>
+<field name="client"/>
+<field name="date_remise"/>
+<field name="budget_estime_float" string="Budget (MAD)"/>
+<field name="score_pertinence" widget="progressbar"/>
+<field name="has_rc" widget="boolean" string="RC"/>
+<field name="has_cps" widget="boolean" string="CPS"/>
+<field name="statut" widget="badge"/>
+<button name="action_importer" string="Importer" type="object" icon="fa-download" invisible="statut == 'importe'"/>
+<button name="action_ignorer" string="Ignorer" type="object" icon="fa-times" invisible="statut in ('importe','ignore')"/>
+</list>
+</field>
+</record>
+<!--  Vue form Veille  -->
+<record id="view_veille_form" model="ir.ui.view">
+<field name="name">sgao.veille.form</field>
+<field name="model">sgao.veille</field>
+<field name="arch" type="xml">
+<form string="Entrée de Veille IA">
+<header>
+<button name="action_importer" string="Importer comme opportunité" type="object" class="btn-primary" invisible="statut == 'importe'"/>
+<button name="action_ignorer" string="Ignorer" type="object" class="btn-secondary" invisible="statut in ('importe','ignore')"/>
+<button name="action_ouvrir_ged" string="Voir documents GED" type="object" class="btn-secondary"/>
+<field name="statut" widget="statusbar" statusbar_visible="nouveau,analyse,importe"/>
+</header>
+<sheet>
+<div class="oe_title">
+<h1>
+<field name="name"/>
+</h1>
+</div>
+<group>
+<group string="Identification">
+<field name="source"/>
+<field name="type_ao"/>
+<field name="domaine"/>
+<field name="client"/>
+<field name="pays"/>
+<field name="num_ao"/>
+<field name="lien_source" widget="url"/>
+</group>
+<group string="Score IA &amp; Budget">
+<field name="score_pertinence" widget="progressbar"/>
+<field name="budget_estime"/>
+<field name="budget_estime_float" string="Budget estimé (MAD)"/>
+<field name="caution_provisoire"/>
+<field name="date_publication"/>
+<field name="date_remise"/>
+<field name="procedure"/>
+<field name="financement"/>
+</group>
+</group>
+<group string="Documents DAO (GED)">
+<field name="attachment_ids" string="RC / CPS" widget="many2many_binary"/>
+</group>
+<group string="Description">
+<field name="description" nolabel="1" rows="4"/>
+</group>
+<group invisible="not opportunite_id" string="Opportunité créée">
+<field name="opportunite_id" readonly="1"/>
+</group>
+</sheet>
+</form>
+</field>
+</record>
+<!--  Filtre recherche veille  -->
+<record id="view_veille_search" model="ir.ui.view">
+<field name="name">sgao.veille.search</field>
+<field name="model">sgao.veille</field>
+<field name="arch" type="xml">
+<search string="Rechercher veille">
+<field name="name" string="Titre / Référence"/>
+<field name="client"/>
+<filter name="portail_ao" string="Portail AO" domain="[('source','=','portail_ao')]"/>
+<filter name="maroc_business" string="Maroc Business" domain="[('source','=','maroc_business')]"/>
+<separator/>
+<filter name="nouveau" string="Nouvelles" domain="[('statut','=','nouveau')]"/>
+<filter name="analyse" string="Analysées" domain="[('statut','=','analyse')]"/>
+<filter name="importe" string="Importées" domain="[('statut','=','importe')]"/>
+<filter name="pertinent" string="Score ≥ 70%" domain="[('score_pertinence','>=',70)]"/>
+<filter name="avec_docs" string="Avec RC ou CPS" domain="['|', ('has_rc','=',True), ('has_cps','=',True)]"/>
+<separator/>
+<filter name="g_source" string="Source" context="{'group_by':'source'}"/>
+<filter name="g_domaine" string="Domaine" context="{'group_by':'domaine'}"/>
+<filter name="g_statut" string="Statut" context="{'group_by':'statut'}"/>
+</search>
+</field>
+</record>
+</data>
+</odoo>

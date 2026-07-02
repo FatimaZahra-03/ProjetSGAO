@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo><data>
+
+  <!-- Action ouverture wizard valider étude -->
+
+  <!-- Vue form du wizard valider étude -->
+  <record id="view_wiz_valider_etude_form" model="ir.ui.view">
+    <field name="name">sgao.valider.etude.wizard.form</field>
+    <field name="model">sgao.valider.etude.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Valider pour étude — Affecter au pôle">
+        <sheet>
+          <div class="alert alert-info" role="alert">
+            Cette action valide l'opportunité pour étude et l'affecte immédiatement
+            au Responsable de Pôle désigné. Un email de notification lui sera envoyé.
+          </div>
+          <group string="Opportunité concernée">
+            <field name="reference"   readonly="1"/>
+            <field name="objet"       readonly="1"/>
+            <field name="client_id"      readonly="1"/>
+            <field name="date_remise" readonly="1"/>
+            <field name="budget_estime" readonly="1" string="Budget estimé (MAD)"/>
+          </group>
+          <group string="Affectation">
+            <field name="pole_id" required="1"/>
+            <field name="responsable_offre_id" required="1"/>
+          </group>
+          <group string="Instructions et commentaires">
+            <field name="instruction"    nolabel="1" placeholder="Instructions pour le responsable (optionnel)..."/>
+            <field name="commentaire_dg" nolabel="1" placeholder="Commentaire du DG (optionnel)..."/>
+          </group>
+        </sheet>
+        <footer>
+          <button name="action_valider_et_affecter" string="Valider et Affecter"
+                  type="object" class="btn-primary"/>
+          <button string="Annuler" class="btn-secondary" special="cancel"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+
+</data></odoo>

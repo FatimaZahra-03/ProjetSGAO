@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+sgao_opportunite.access_wiz_valider_etude_dg,Wizard Valider Étude - DG,sgao_opportunite.model_sgao_valider_etude_wizard,sgao_base.group_decisionnaire_strategique,1,1,1,1
+sgao_opportunite.access_wiz_affecter_division_rp,Wizard Affecter Division - Responsable,sgao_opportunite.model_sgao_affecter_division_wizard,sgao_base.group_responsable_opp,1,1,1,1
+sgao_opportunite.access_wiz_affecter_eval_cd,Wizard Affecter Évaluateur - Coordinateur,sgao_opportunite.model_sgao_affecter_evaluateur_wizard,sgao_base.group_coordinateur_etude,1,1,1,1
+sgao_opportunite.access_wiz_modifier_decision_rp,Wizard Modifier Décision - Responsable,sgao_opportunite.model_sgao_modifier_decision_wizard,sgao_base.group_responsable_opp,1,1,1,1
+sgao_opportunite.access_wiz_valider_budget,Wizard Valider Budget - DTS,sgao_opportunite.model_sgao_valider_budget_wizard,sgao_base.group_validateur_budgetaire,1,1,1,1

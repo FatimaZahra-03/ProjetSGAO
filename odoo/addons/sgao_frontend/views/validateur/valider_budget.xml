@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo><data>
+
+  <!-- Vue form wizard validation budget -->
+  <record id="view_wiz_valider_budget_form" model="ir.ui.view">
+    <field name="name">sgao.valider.budget.wizard.form</field>
+    <field name="model">sgao.valider.budget.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Validation budgétaire — Avis GO / NOT GO">
+        <sheet>
+          <div class="alert alert-warning" role="alert">
+            <strong>Budget ≥ 5M MAD.</strong> Votre avis est requis avant toute décision
+            de soumission. Cet avis engage la responsabilité de votre direction.
+          </div>
+          <group string="Opportunité">
+            <field name="reference"     readonly="1"/>
+            <field name="objet"         readonly="1"/>
+            <field name="client_id"      readonly="1"/>
+            <field name="date_remise"   readonly="1"/>
+            <field name="budget_estime" readonly="1" string="Budget estimé (MAD)"/>
+            <field name="financement"   readonly="1"/>
+            <field name="domaine"       readonly="1"/>
+          </group>
+          <group string="Votre avis budgétaire">
+            <field name="avis_budget"   required="1" widget="radio"/>
+            <field name="budget_alloue" string="Budget alloué / confirmé (MAD)"
+                   invisible="avis_budget != 'go'"/>
+            <field name="condition_budget" invisible="avis_budget != 'go'"
+                   placeholder="Conditions d'approbation éventuelles..."/>
+            <field name="justification_refus" required="avis_budget == 'nogo'"
+                   invisible="avis_budget != 'nogo'"
+                   placeholder="Justification obligatoire en cas de refus (une par ligne)..."/>
+          </group>
+        </sheet>
+        <footer>
+          <button name="action_valider" string="Confirmer l'avis"
+                  type="object" class="btn-primary"/>
+          <button string="Annuler" class="btn-secondary" special="cancel"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+
+</data></odoo>

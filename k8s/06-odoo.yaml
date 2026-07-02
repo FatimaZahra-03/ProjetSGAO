@@ -1,0 +1,185 @@
+# ─── PersistentVolumeClaim Odoo ───────────────────────────────────────────────
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: odoo-data-pvc
+  namespace: sgao
+  labels:
+    app.kubernetes.io/name: odoo
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+
+---
+# ─── Deployment Odoo ──────────────────────────────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: odoo
+  namespace: sgao
+  labels:
+    app.kubernetes.io/name: odoo
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: odoo
+  template:
+    metadata:
+      labels:
+        app: odoo
+        app.kubernetes.io/name: odoo
+    spec:
+      initContainers:
+        # Attend que PostgreSQL soit prêt
+        - name: wait-for-db
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              echo "Attente de PostgreSQL..."
+              until nc -z db 5432; do
+                echo "PostgreSQL pas encore prêt, nouvelle tentative dans 3s..."
+                sleep 3
+              done
+              echo "PostgreSQL est prêt !"
+        # Attend que le pipeline soit prêt
+        - name: wait-for-pipeline
+          image: busybox:1.36
+          env:
+            - name: SKIP_PIPELINE
+              value: "false" # MODIFIED BY DEPLOY.SH
+          command:
+            - sh
+            - -c
+            - |
+              if [ "$SKIP_PIPELINE" = "true" ]; then
+                echo "Pipeline désactivé, pas d'attente."
+                exit 0
+              fi
+              echo "Attente du pipeline externe..."
+              until nc -z scrape-api 7842; do
+                echo "Pipeline pas encore prêt, nouvelle tentative dans 5s..."
+                sleep 5
+              done
+              echo "Pipeline est prêt !"
+      containers:
+        - name: odoo
+          image: votre-registry/sgao-odoo:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8069
+              name: http
+            - containerPort: 8072
+              name: longpolling
+          env:
+            # ── Base de données (lus par entrypoint.sh officiel Odoo) ──────
+            - name: HOST
+              value: "db"
+            - name: PORT
+              value: "5432"
+            - name: USER
+              valueFrom:
+                secretKeyRef:
+                  name: sgao-secrets
+                  key: POSTGRES_USER
+            - name: PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: sgao-secrets
+                  key: POSTGRES_PASSWORD
+            # ── Keycloak OIDC ─────────────────────────────────────────────
+            - name: KEYCLOAK_URL
+              value: "http://keycloak:8080"
+            - name: KEYCLOAK_REALM
+              value: "sgao"
+            - name: KEYCLOAK_CLIENT
+              value: "sgao-odoo"
+            - name: KEYCLOAK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: sgao-secrets
+                  key: KEYCLOAK_SECRET
+            # ── APIs IA ───────────────────────────────────────────────────
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: sgao-secrets
+                  key: GEMINI_API_KEY
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: sgao-secrets
+                  key: OPENAI_API_KEY
+            # ── Pipeline externe ──────────────────────────────────────────
+            - name: SGAO_PIPELINE_ROOT
+              value: "/app/external_pipeline"
+            - name: SGAO_SCRAPE_API_BASE
+              value: "http://scrape-api:7842"
+          volumeMounts:
+            - name: odoo-data
+              mountPath: /var/lib/odoo
+            - name: pipeline-data
+              mountPath: /app/external_pipeline/csv_files
+            - name: odoo-config
+              mountPath: /etc/odoo/odoo.conf
+              subPath: odoo.conf
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+            limits:
+              memory: "2Gi"
+              cpu: "1000m"
+          readinessProbe:
+            httpGet:
+              path: /web/health
+              port: 8069
+            initialDelaySeconds: 60
+            periodSeconds: 15
+            timeoutSeconds: 10
+            failureThreshold: 20
+          livenessProbe:
+            httpGet:
+              path: /web/health
+              port: 8069
+            initialDelaySeconds: 120
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 5
+      volumes:
+        - name: odoo-data
+          persistentVolumeClaim:
+            claimName: odoo-data-pvc
+        - name: pipeline-data
+          persistentVolumeClaim:
+            claimName: pipeline-data-pvc   # Même PVC que le pipeline (RWX)
+        - name: odoo-config
+          configMap:
+            name: odoo-config
+
+---
+# ─── Service Odoo ─────────────────────────────────────────────────────────────
+apiVersion: v1
+kind: Service
+metadata:
+  name: odoo
+  namespace: sgao
+  labels:
+    app.kubernetes.io/name: odoo
+spec:
+  selector:
+    app: odoo
+  ports:
+    - name: http
+      port: 8069
+      targetPort: 8069
+    - name: longpolling
+      port: 8072
+      targetPort: 8072

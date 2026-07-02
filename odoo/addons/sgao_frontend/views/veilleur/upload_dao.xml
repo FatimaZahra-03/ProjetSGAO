@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo><data>
+  <!-- L'upload DAO se fait directement dans l'onglet "Dossier DAO" de la form opportunité -->
+  <!-- Ce fichier garde la cohérence du manifest sans doublon de vue -->
+</data></odoo>

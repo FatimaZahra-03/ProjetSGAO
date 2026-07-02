@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data>
+
+    <record id="action_report_fiche_dao" model="ir.actions.report">
+      <field name="name">Fiche Analyse DAO — SGAO</field>
+      <field name="model">sgao.fiche.analyse.dao</field>
+      <field name="report_type">qweb-pdf</field>
+      <field name="report_name">sgao_fiche_dao.report_fiche_analyse_dao</field>
+      <field name="report_file">sgao_fiche_dao.report_fiche_analyse_dao</field>
+      <field name="binding_model_id" ref="sgao_base.model_sgao_fiche_analyse_dao"/>
+      <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_fiche_analyse_dao">
+      <t t-call="web.html_container">
+        <!-- [FIX] Recharger docs avec active_test=False pour les opps archivées -->
+        <t t-set="docs" t-value="docs.with_context(active_test=False).sudo() if docs else docs"/>
+        <t t-foreach="docs" t-as="fiche">
+          <!-- No external_layout to avoid Odoo default header -->
+            <div class="page" style="font-family: Arial, sans-serif; font-size: 10px; color: #000; margin: 0; padding: 0;">
+
+              <!-- ══ EN-TÊTE ══════════════════════════════════════════════ -->
+              <table style="width:100%; border-collapse:collapse; margin-bottom:6px;">
+                <tr>
+                  <!-- Logo + nom société -->
+                  <td style="width:30%; border:2px solid #c8860a; padding:6px 10px; vertical-align:middle;">
+                    <img src="data:image/jpeg;base64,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" style="height:55px; width:auto;" alt="CID Logo"/>
+                  </td>
+                  <!-- Titre central -->
+                  <td style="width:40%; text-align:center; border-top:2px solid #c8860a; border-bottom:2px solid #c8860a; padding:6px;">
+                    <div style="font-size:14px; font-weight:bold; color:#000; letter-spacing:1px;">COMMERCIAL</div>
+                    <div style="font-size:11px; font-weight:bold; color:#c8860a; margin-top:2px;">ANALYSE DU DAO</div>
+                  </td>
+                  <!-- Codes document -->
+                  <td style="width:30%; border:2px solid #c8860a; padding:4px 8px; vertical-align:middle; text-align:right; font-size:8px;">
+                    <div><b>Code :</b> FO-R1-02</div>
+                    <div><b>Date :</b> <t t-esc="fiche.date_creation" t-options='{"widget": "date", "format": "dd/MM/yyyy"}'/></div>
+                    <div><b>Réf. :</b> <t t-esc="fiche.reference"/></div>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- ══ INFORMATIONS GÉNÉRALES ══════════════════════════════ -->
+              <table style="width:100%; border-collapse:collapse; border:1px solid #000; margin-bottom:0;">
+                <tr>
+                  <td style="width:22%; border:1px solid #000; padding:4px 6px; font-weight:bold; background:#f5f5f5;">Objet d'appel d'offres</td>
+                  <td colspan="3" style="border:1px solid #000; padding:4px 6px;">
+                    <t t-esc="fiche.opp_objet or ''"/>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #000; padding:4px 6px; font-weight:bold; background:#f5f5f5;">Client</td>
+                  <td style="border:1px solid #000; padding:4px 6px; width:30%;">
+                    <t t-esc="fiche.opp_client or ''"/>
+                  </td>
+                  <td style="border:1px solid #000; padding:4px 6px; font-weight:bold; background:#f5f5f5; width:18%;">Code d'affaire</td>
+                  <td style="border:1px solid #000; padding:4px 6px; width:20%;">
+                    <t t-esc="fiche.opp_code_affaire or ''"/>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #000; padding:4px 6px; font-weight:bold; background:#f5f5f5;">Budget Client TTC</td>
+                  <td style="border:1px solid #000; padding:4px 6px;">
+                    <t t-esc="'{:,.0f}'.format(fiche.opp_budget if fiche.opp_budget else 0)"/>
+                    <t t-if="fiche.opp_devise"> <t t-esc="fiche.opp_devise"/></t>
+                    <t t-else=""> MAD</t>
+                  </td>
+                  <td style="border:1px solid #000; padding:4px 6px; font-weight:bold; background:#f5f5f5;">Date de remise</td>
+                  <td style="border:1px solid #000; padding:4px 6px;">
+                    <t t-esc="fiche.opp_date_remise" t-options='{"widget": "date", "format": "dd/MM/yyyy"}'/>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- ══ GROUPEMENT ══════════════════════════════════════════ -->
+              <table style="width:100%; border-collapse:collapse; border:1px solid #000; border-top:none; margin-bottom:0;">
+                <tr>
+                  <td colspan="4" style="border:1px solid #000; padding:3px 6px; font-weight:bold; background:#ddd; font-size:9px;">
+                    EN CAS DE PARTICIPATION EN GROUPEMENT
+                  </td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #000; padding:4px 6px; font-weight:bold; background:#f5f5f5; width:22%; font-size:9px;">Noms des<br/>partenaires</td>
+                  <td style="border:1px solid #000; padding:4px 6px; width:30%;"> </td>
+                  <td style="border:1px solid #000; padding:4px 6px; font-weight:bold; background:#f5f5f5; width:18%; font-size:9px;">Nom du chef de<br/>file</td>
+                  <td style="border:1px solid #000; padding:4px 6px; width:30%;"> </td>
+                </tr>
+              </table>
+
+              <!-- ══ ANALYSE DOSSIER AO ══════════════════════════════════ -->
+              <table style="width:100%; border-collapse:collapse; border:1px solid #000; border-top:none; margin-bottom:0;">
+                <tr>
+                  <td colspan="4" style="border:1px solid #000; padding:3px 6px; font-weight:bold; text-align:center; background:#eee; font-size:10px;">
+                    ANALYSE DU DOSSIER D'APPEL D'OFFRES
+                  </td>
+                </tr>
+                <!-- Observations RC/CPS -->
+                <tr>
+                  <td colspan="4" style="border:1px solid #000; padding:3px 6px; font-weight:bold; font-style:italic; font-size:9px;">
+                    Observations sur le RC et le CPS
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="4" style="border:1px solid #000; padding:4px 6px; height:60px; vertical-align:top;">
+                    <t t-esc="fiche.observations_rc_cps or ''"/>
+                  </td>
+                </tr>
+
+                <!-- Analyse de Risques -->
+                <tr>
+                  <td colspan="4" style="border:1px solid #000; padding:3px 6px; font-weight:bold; font-style:italic; font-size:9px;">
+                    Analyse de Risques
+                  </td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #000; padding:3px 6px; font-weight:bold; background:#f0f0f0; text-align:center; font-size:9px; width:18%;">Type de Risque</td>
+                  <td style="border:1px solid #000; padding:3px 6px; font-weight:bold; background:#f0f0f0; text-align:center; font-size:9px; width:38%;">Description du risque</td>
+                  <td style="border:1px solid #000; padding:3px 6px; font-weight:bold; background:#f0f0f0; text-align:center; font-size:9px; width:12%;">Niveau (*)</td>
+                  <td style="border:1px solid #000; padding:3px 6px; font-weight:bold; background:#f0f0f0; text-align:center; font-size:9px; width:32%;">Stratégie de prévention</td>
+                </tr>
+
+                <!-- Types de risque fixes comme le formulaire physique -->
+                <!-- Techniques -->
+                <t t-set="r_tech" t-value="fiche.risque_ids.filtered_domain([('type_risque','=','technique')])"/>
+                <tr>
+                  <td style="border:1px solid #000; padding:4px 6px; font-weight:bold; font-style:italic; vertical-align:top; height:28px;">Techniques</td>
+                  <td style="border:1px solid #000; padding:4px 6px; vertical-align:top;">
+                    <t t-if="r_tech"><t t-foreach="r_tech" t-as="r"><t t-esc="r.description"/><br/></t></t>
+                  </td>
+                  <td style="border:1px solid #000; padding:4px 6px; text-align:center; vertical-align:top;">
+                    <t t-if="r_tech"><t t-foreach="r_tech" t-as="r"><t t-esc="r.niveau[0:1] if r.niveau else ''"/><br/></t></t>
+                  </td>
+                  <td style="border:1px solid #000; padding:4px 6px; vertical-align:top;">
+                    <t t-if="r_tech"><t t-foreach="r_tech" t-as="r"><t t-esc="r.strategie_prevention or ''"/><br/></t></t>
+                  </td>
+                </tr>
+
+                <!-- Délai -->
+                <t t-set="r_delai" t-value="fiche.risque_ids.filtered_domain([('type_risque','=','delai')])"/>
+                <tr>
+                  <td style="border:1px solid #000; padding:4px 6px; font-weight:bold; font-style:italic; vertical-align:top; height:28px;">Délai</td>
+                  <td style="border:1px solid #000; padding:4px 6px; vertical-align:top;">
+                    <t t-if="r_delai"><t t-foreach="r_delai" t-as="r"><t t-esc="r.description"/><br/></t></t>
+                  </td>
+                  <td style="border:1px solid #000; padding:4px 6px; text-align:center; vertical-align:top;">
+                    <t t-if="r_delai"><t t-foreach="r_delai" t-as="r"><t t-esc="r.niveau[0:1] if r.niveau else ''"/><br/></t></t>
+                  </td>
+                  <td style="border:1px solid #000; padding:4px 6px; vertical-align:top;">
+                    <t t-if="r_delai"><t t-foreach="r_delai" t-as="r"><t t-esc="r.strategie_prevention or ''"/><br/></t></t>
+                  </td>
+                </tr>
+
+                <!-- Ressources -->
+                <t t-set="r_res" t-value="fiche.risque_ids.filtered_domain([('type_risque','=','ressources')])"/>
+                <tr>
+                  <td style="border:1px solid #000; padding:4px 6px; font-weight:bold; font-style:italic; vertical-align:top; height:28px;">Ressources</td>
+                  <td style="border:1px solid #000; padding:4px 6px; vertical-align:top;">
+                    <t t-if="r_res"><t t-foreach="r_res" t-as="r"><t t-esc="r.description"/><br/></t></t>
+                  </td>
+                  <td style="border:1px solid #000; padding:4px 6px; text-align:center; vertical-align:top;">
+                    <t t-if="r_res"><t t-foreach="r_res" t-as="r"><t t-esc="r.niveau[0:1] if r.niveau else ''"/><br/></t></t>
+                  </td>
+                  <td style="border:1px solid #000; padding:4px 6px; vertical-align:top;">
+                    <t t-if="r_res"><t t-foreach="r_res" t-as="r"><t t-esc="r.strategie_prevention or ''"/><br/></t></t>
+                  </td>
+                </tr>
+
+                <!-- Client -->
+                <t t-set="r_cli" t-value="fiche.risque_ids.filtered_domain([('type_risque','=','client')])"/>
+                <tr>
+                  <td style="border:1px solid #000; padding:4px 6px; font-weight:bold; font-style:italic; vertical-align:top; height:28px;">Client</td>
+                  <td style="border:1px solid #000; padding:4px 6px; vertical-align:top;">
+                    <t t-if="r_cli"><t t-foreach="r_cli" t-as="r"><t t-esc="r.description"/><br/></t></t>
+                  </td>
+                  <td style="border:1px solid #000; padding:4px 6px; text-align:center; vertical-align:top;">
+                    <t t-if="r_cli"><t t-foreach="r_cli" t-as="r"><t t-esc="r.niveau[0:1] if r.niveau else ''"/><br/></t></t>
+                  </td>
+                  <td style="border:1px solid #000; padding:4px 6px; vertical-align:top;">
+                    <t t-if="r_cli"><t t-foreach="r_cli" t-as="r"><t t-esc="r.strategie_prevention or ''"/><br/></t></t>
+                  </td>
+                </tr>
+
+                <!-- Autres -->
+                <t t-set="r_autre" t-value="fiche.risque_ids.filtered_domain([('type_risque','in',['financier','autres'])])"/>
+                <tr>
+                  <td style="border:1px solid #000; padding:4px 6px; font-weight:bold; font-style:italic; vertical-align:top; height:28px;">Autres (à préciser) :</td>
+                  <td style="border:1px solid #000; padding:4px 6px; vertical-align:top;">
+                    <t t-if="r_autre"><t t-foreach="r_autre" t-as="r"><t t-esc="r.description"/><br/></t></t>
+                  </td>
+                  <td style="border:1px solid #000; padding:4px 6px; text-align:center; vertical-align:top;">
+                    <t t-if="r_autre"><t t-foreach="r_autre" t-as="r"><t t-esc="r.niveau[0:1] if r.niveau else ''"/><br/></t></t>
+                  </td>
+                  <td style="border:1px solid #000; padding:4px 6px; vertical-align:top;">
+                    <t t-if="r_autre"><t t-foreach="r_autre" t-as="r"><t t-esc="r.strategie_prevention or ''"/><br/></t></t>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- ══ DÉCISION FINALE ═════════════════════════════════════ -->
+              <table style="width:100%; border-collapse:collapse; border:1px solid #000; border-top:none; margin-bottom:0;">
+                <tr>
+                  <td colspan="5" style="border:1px solid #000; padding:3px 6px; font-weight:bold; text-align:center; background:#eee; font-size:10px;">
+                    DECISION FINALE DE PARTICIPATION ( GO / NO GO)
+                  </td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #000; padding:3px 6px;"></td>
+                  <td colspan="2" style="border:1px solid #000; padding:3px 6px;"></td>
+                  <td style="border:1px solid #000; padding:3px 6px; font-weight:bold; text-align:center; background:#f5f5f5; font-size:9px; width:20%;">Nom</td>
+                  <td style="border:1px solid #000; padding:3px 6px; font-weight:bold; text-align:center; background:#f5f5f5; font-size:9px; width:20%;">Date &amp; Signature</td>
+                </tr>
+
+                <!-- Proposition + RO -->
+                <tr>
+                  <td rowspan="2" style="border:1px solid #000; padding:6px; vertical-align:middle; font-weight:bold; font-size:9px; width:18%;">
+                    Proposition<br/>
+                    <span style="font-weight:normal; font-style:italic; font-size:8px;">Préciser les raisons en cas de NO GO</span>
+                  </td>
+                  <td rowspan="2" style="border:1px solid #000; padding:6px; vertical-align:top; width:22%; font-size:9px;">
+                    <t t-esc="fiche.justification or fiche.justification_ro or ''"/>
+                  </td>
+                  <td style="border:1px solid #000; padding:4px 6px; font-weight:bold; text-align:center; font-size:9px; width:8%;">RO</td>
+                  <td style="border:1px solid #000; padding:4px 6px; font-size:9px;">
+                    <t t-esc="fiche.evaluateur_signe_id.name if fiche.evaluateur_signe_id else ''"/>
+                  </td>
+                  <td style="border:1px solid #000; padding:4px 6px; font-size:9px;">
+                    <t t-if="fiche.date_signature_evaluateur">
+                      <t t-esc="fiche.date_signature_evaluateur" t-options='{"widget": "datetime", "format": "dd/MM/yyyy"}'/>
+                    </t>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #000; padding:4px 6px; font-weight:bold; text-align:center; font-size:9px;">CD</td>
+                  <td style="border:1px solid #000; padding:4px 6px; font-size:9px;"> </td>
+                  <td style="border:1px solid #000; padding:4px 6px; font-size:9px;"> </td>
+                </tr>
+
+                <!-- Décision GO / NO GO -->
+                <tr>
+                  <td style="border:1px solid #000; padding:6px; font-weight:bold; vertical-align:middle; font-size:9px;">Décision</td>
+                  <td style="border:1px solid #000; padding:6px; text-align:center; vertical-align:middle;">
+                    <t t-set="is_go" t-value="fiche.decision == 'go'"/>
+                    <span style="font-size:10px;">
+                      <t t-if="is_go">☑</t><t t-else="">☐</t>
+                      <b> Oui (GO)</b>
+                    </span>
+                  </td>
+                  <td style="border:1px solid #000; padding:6px; text-align:center; vertical-align:middle;">
+                    <t t-set="is_nogo" t-value="fiche.decision == 'nogo'"/>
+                    <span style="font-size:10px;">
+                      <t t-if="is_nogo">☑</t><t t-else="">☐</t>
+                      <b> Non (NO GO)</b>
+                    </span>
+                  </td>
+                  <td style="border:1px solid #000; padding:6px; font-size:9px;" colspan="2">
+                    <b>Date :</b>
+                    <t t-if="fiche.date_signature_evaluateur">
+                      <t t-esc="fiche.date_signature_evaluateur" t-options='{"widget": "datetime", "format": "dd/MM/yyyy"}'/>
+                    </t>
+                  </td>
+                </tr>
+
+                <!-- Signatures finales -->
+                <tr>
+                  <td rowspan="2" style="border:1px solid #000; padding:3px 6px; background:#f5f5f5; font-size:8px;"></td>
+                  <td colspan="2" style="border:1px solid #000; padding:3px 6px; font-weight:bold; text-align:center; background:#f5f5f5; font-size:8px;">
+                    Cas Budget Client &lt;5 MDH TTC
+                  </td>
+                  <td colspan="2" style="border:1px solid #000; padding:3px 6px; font-weight:bold; text-align:center; background:#f5f5f5; font-size:8px;">
+                    Cas Budget Client ≥5 MDH TTC &#160;&#160;&#160; (COMITE OFFRE)
+                  </td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #000; padding:3px 6px; font-weight:bold; text-align:center; background:#f5f5f5; font-size:8px; width:22%;">DP</td>
+                  <td style="border:1px solid #000; padding:3px 6px; font-weight:bold; text-align:center; background:#f5f5f5; font-size:8px; width:8%;">Expert Technique</td>
+                  <td style="border:1px solid #000; padding:3px 6px; font-weight:bold; text-align:center; background:#f5f5f5; font-size:8px; width:20%;">DP</td>
+                  <td style="border:1px solid #000; padding:3px 6px; font-weight:bold; text-align:center; background:#f5f5f5; font-size:8px; width:20%;">DG/DTS</td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #000; padding:3px 6px; font-weight:bold; font-size:8px; background:#f5f5f5;">Nom &amp; Signature</td>
+                  <!-- DP <5M -->
+                  <td style="border:1px solid #000; padding:16px 6px; vertical-align:bottom; font-size:8px;">
+                    <t t-if="fiche.evaluateur_signe_id">
+                      <div style="border-top:1px solid #000; padding-top:3px; font-size:8px;">
+                        <t t-esc="fiche.evaluateur_signe_id.name"/>
+                      </div>
+                    </t>
+                    <t t-else=""><div style="border-top:1px solid #000; padding-top:3px; font-size:8px; color:#999;">Directeur de pôle</div></t>
+                  </td>
+                  <!-- Expert technique -->
+                  <td style="border:1px solid #000; padding:16px 6px; vertical-align:bottom;">
+                    <div style="border-top:1px solid #000; padding-top:3px;"> </div>
+                  </td>
+                  <!-- DP ≥5M -->
+                  <td style="border:1px solid #000; padding:16px 6px; vertical-align:bottom;">
+                    <t t-if="fiche.dts_signe_id">
+                      <div style="border-top:1px solid #000; padding-top:3px; font-size:8px;">
+                        <t t-esc="fiche.dts_signe_id.name"/>
+                      </div>
+                    </t>
+                    <t t-else=""><div style="border-top:1px solid #000; padding-top:3px;"> </div></t>
+                  </td>
+                  <!-- DG/DTS -->
+                  <td style="border:1px solid #000; padding:16px 6px; vertical-align:bottom;">
+                    <div style="border-top:1px solid #000; padding-top:3px;"> </div>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- ══ LÉGENDE ════════════════════════════════════════════ -->
+              <div style="margin-top:8px; font-size:7.5px; color:#333; border-top:1px solid #ccc; padding-top:4px;">
+                <b>(*) : Niveau de risque</b><br/>
+                1 : risque ayant peu d'incidence sur le projet, facilement maîtrisable.<br/>
+                2 : risque ayant une incidence sur le fonctionnement du projet mais ne remettant pas en cause les choix ou les orientations du projet<br/>
+                3 : risque ayant une incidence sur le projet pouvant remettre en cause les choix ou des orientations, ou des délais.<br/>
+                4 : risque ayant une incidence forte sur le projet, pouvant remettre en cause le projet ou le contrat.
+              </div>
+
+            </div>
+        </t>
+      </t>
+    </template>
+
+  </data>
+</odoo>

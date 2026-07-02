@@ -1,0 +1,625 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SGAO — Validateur Budgétaire (DG / DTS) — Templates QWeb OWL
+     3 écrans : Dashboard · File d'attente · Validation budgétaire
+═══════════════════════════════════════════════════════════════ -->
+
+
+<!-- ─────────────────────────────────────────────────────────────
+     COMPOSANT RACINE — SgaoValidateur (router)
+───────────────────────────────────────────────────────────────── -->
+<t t-name="sgao_frontend.SgaoValidateur">
+  <div class="sgao-app">
+
+    <!-- ══ SIDEBAR VALIDATEUR ══════════════════════════════════ -->
+    <aside class="sgao-sidebar">
+      <div class="sgao-sb-logo">
+        <div class="sgao-sb-logo-box">
+          <div class="sgao-sb-logo-icon">VB</div>
+          <div>
+            <div class="sgao-sb-logo-name">SGAO</div>
+            <div class="sgao-sb-logo-sub">CID · Validateur Budgétaire</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sgao-sb-nav">
+        <div class="sgao-sb-section">Principal</div>
+
+        <div role="menuitem" tabindex="0" t-attf-class="sgao-sb-item #{ state.screen === 'dashboard' ? 'active' : '' }"
+             t-on-click="() => this.navigate('dashboard')">
+          <span class="sgao-sb-icon">🏠</span>
+          <span>Tableau de bord</span>
+        </div>
+
+        <div class="sgao-sb-section">Workflow Budget</div>
+
+        <div role="menuitem" tabindex="0" t-attf-class="sgao-sb-item #{ state.screen === 'liste' ? 'active' : '' }"
+             t-on-click="() => this.navigate('liste')">
+          <span class="sgao-sb-icon">📋</span>
+          <span>File d'attente</span>
+          <t t-if="state.nbEnAttente > 0">
+            <span class="sgao-sb-badge sgao-sb-badge-red">
+              <t t-esc="state.nbEnAttente"/>
+            </span>
+          </t>
+        </div>
+
+        <div role="menuitem" tabindex="0" t-attf-class="sgao-sb-item #{ state.screen === 'validation' ? 'active' : '' }"
+             t-on-click="() => this.navigate('validation')">
+          <span class="sgao-sb-icon">✅</span>
+          <span>Émettre avis budgétaire</span>
+          <t t-if="state.nbEnAttente > 0">
+            <span class="sgao-sb-badge"><t t-esc="state.nbEnAttente"/></span>
+          </t>
+        </div>
+      </nav>
+
+      <div class="sgao-sb-footer">
+        <div class="sgao-sb-profile">
+          <div class="sgao-sb-avatar" style="background:#1A5472">DG</div>
+          <div>
+            <div class="sgao-sb-pname"><t t-esc="state.userName"/></div>
+            <div class="sgao-sb-prole">Budget ≥ 5M MAD</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ══ CONTENU PRINCIPAL ══════════════════════════════════ -->
+    <main class="sgao-main">
+      <VbEcranDashboard
+          t-if="state.screen === 'dashboard'"
+          onNavigate.bind="navigate"
+          onOpenValidation.bind="openValidation"/>
+
+      <VbEcranListe
+          t-elif="state.screen === 'liste'"
+          onNavigate.bind="navigate"
+          onOpenValidation.bind="openValidation"/>
+
+      <VbEcranValidation
+          t-elif="state.screen === 'validation'"
+          initOppId="state.validOppId"
+          onNavigate.bind="navigate"/>
+    </main>
+  </div>
+</t>
+
+
+<!-- ─────────────────────────────────────────────────────────────
+     ÉCRAN 1 — Tableau de bord
+───────────────────────────────────────────────────────────────── -->
+<t t-name="sgao_frontend.VbEcranDashboard">
+  <div class="sgao-main">
+
+    <!-- Topbar -->
+    <div class="sgao-topbar">
+      <div>
+        <div class="sgao-tb-sub">SGAO · CID — Validation Budgétaire</div>
+        <div class="sgao-tb-title">Tableau de bord</div>
+      </div>
+      <div class="sgao-tb-right">
+        <button class="sgao-btn sgao-btn-primary sgao-btn-sm"
+                t-on-click="goListe">
+          Voir la file d'attente →
+        </button>
+      </div>
+    </div>
+
+    <div class="sgao-content">
+
+      <!-- Greeting -->
+      <div class="sgao-greeting">
+        <div>
+          <div class="sgao-greeting-hello">Bonjour 👋</div>
+          <div class="sgao-greeting-sub">Opportunités dont le budget estimé est ≥ 5 000 000 MAD</div>
+        </div>
+      </div>
+
+      <!-- KPI Row -->
+      <t t-if="state.loading">
+        <div class="sgao-skeleton-row"><div class="sgao-skeleton sgao-sk-title"></div><div class="sgao-skeleton sgao-sk-badge"></div></div><div class="sgao-skeleton-row"><div class="sgao-skeleton sgao-sk-title" style="width:75%"></div><div class="sgao-skeleton sgao-sk-badge"></div></div><div class="sgao-skeleton-row"><div class="sgao-skeleton sgao-sk-title" style="width:60%"></div><div class="sgao-skeleton sgao-sk-badge"></div></div>
+      </t>
+      <t t-else="">
+
+        <div class="sgao-kpi-row" style="grid-template-columns:repeat(3,1fr)">
+          <div role="button" tabindex="0" class="sgao-kpi" t-on-click="goListe">
+            <div class="sgao-kpi-lbl">En attente</div>
+            <div class="sgao-kpi-val" style="color:#C4620C"><t t-esc="state.kpi.enAttente"/></div>
+            <div class="sgao-kpi-sub">Validation requise</div>
+            <div class="sgao-kpi-stripe" style="background:#C4620C"/>
+          </div>
+          <div class="sgao-kpi">
+            <div class="sgao-kpi-lbl">Budget approuvé</div>
+            <div class="sgao-kpi-val" style="color:#16a34a"><t t-esc="state.kpi.valideGo"/></div>
+            <div class="sgao-kpi-sub">Décision GO</div>
+            <div class="sgao-kpi-stripe" style="background:#16a34a"/>
+          </div>
+          <div class="sgao-kpi">
+            <div class="sgao-kpi-lbl">Budget rejeté</div>
+            <div class="sgao-kpi-val" style="color:#C62828"><t t-esc="state.kpi.rejete"/></div>
+            <div class="sgao-kpi-sub">Décision NOT GO</div>
+            <div class="sgao-kpi-stripe" style="background:#C62828"/>
+          </div>
+        </div>
+
+        <!-- File urgente -->
+        <div class="sgao-card">
+          <div class="sgao-card-head">
+            <div class="sgao-card-icon">⏰</div>
+            <div>
+              <div class="sgao-card-title">Opportunités urgentes à valider</div>
+              <div class="sgao-card-sub">Triées par date limite de remise</div>
+            </div>
+            <button class="sgao-btn sgao-btn-outline sgao-btn-sm sgao-card-link"
+                    t-on-click="goListe">
+              Voir tout →
+            </button>
+          </div>
+
+          <t t-if="state.oppUrgentes.length === 0">
+            <div style="padding:32px;text-align:center;color:#7A99AB">
+              <div style="font-size:28px;margin-bottom:8px">✅</div>
+              <div style="font-size:13px;font-weight:600;color:#3A5568">Aucune opportunité en attente</div>
+              <div style="font-size:11.5px;margin-top:4px">Toutes les validations budgétaires sont à jour.</div>
+            </div>
+          </t>
+          <t t-else="">
+            <!-- En-tête table -->
+            <div class="sgao-tbl-head"
+                 style="grid-template-columns:110px minmax(0,1fr) 90px 110px 80px 90px 65px 90px">
+              <div>Code Affaire</div>
+              <div>Objet / Client</div>
+              <div>Budget</div>
+              <div>Pôle</div>
+              <div>Évaluateur</div>
+              <div>Date limite</div>
+              <div>Délai</div>
+              <div>Action</div>
+            </div>
+            <t t-foreach="state.oppUrgentes" t-as="opp" t-key="opp.id">
+              <div role="row" tabindex="0" class="sgao-tbl-row"
+                   style="grid-template-columns:110px minmax(0,1fr) 90px 110px 80px 90px 65px 90px">
+                <div>
+                  <span class="sgao-t-ref"><t t-esc="opp.code_affaire or opp.reference or '—'"/></span>
+                </div>
+                <div style="min-width:0;overflow:hidden">
+                  <div class="sgao-t-name"><t t-esc="opp.objet"/></div>
+                  <div class="sgao-t-sub"><t t-esc="opp.client"/></div>
+                </div>
+                <div>
+                  <span class="sgao-pill sgao-pill-red"><t t-esc="opp.budget_fmt"/></span>
+                </div>
+                <div><t t-esc="opp.pole_nom"/></div>
+                <div style="font-size:11.5px;color:#3A5568"><t t-esc="opp.eval_nom"/></div>
+                <div style="font-size:12px"><t t-esc="opp.date_remise"/></div>
+                <div>
+                  <span t-attf-class="sgao-dl #{opp.urgence_cls}">
+                    <t t-esc="opp.jours"/>j
+                  </span>
+                </div>
+                <div t-on-click.stop="">
+                  <button class="sgao-btn sgao-btn-primary sgao-btn-xs"
+                          t-on-click="() => this.ouvrirValidation(opp)">
+                    Émettre avis →
+                  </button>
+                </div>
+              </div>
+            </t>
+          </t>
+        </div>
+
+      </t>
+    </div><!-- /content -->
+  </div><!-- /main -->
+</t>
+
+
+<!-- ─────────────────────────────────────────────────────────────
+     ÉCRAN 2 — File d'attente complète
+───────────────────────────────────────────────────────────────── -->
+<t t-name="sgao_frontend.VbEcranListe">
+  <div class="sgao-main">
+
+    <!-- Topbar -->
+    <div class="sgao-topbar">
+      <div>
+        <div class="sgao-tb-sub">SGAO · CID — Validation Budgétaire</div>
+        <div class="sgao-tb-title">File d'attente — Budget ≥ 5M MAD</div>
+      </div>
+      <div class="sgao-tb-right">
+        <input class="sgao-ctrl" type="text"
+               placeholder="Rechercher par référence, objet, client…"
+               style="width:280px;padding:6px 10px;font-size:12px"
+               t-model="state.search"/>
+      </div>
+    </div>
+
+    <div class="sgao-content">
+
+      <t t-if="state.loading">
+        <div class="sgao-skeleton-row"><div class="sgao-skeleton sgao-sk-title"></div><div class="sgao-skeleton sgao-sk-badge"></div></div><div class="sgao-skeleton-row"><div class="sgao-skeleton sgao-sk-title" style="width:75%"></div><div class="sgao-skeleton sgao-sk-badge"></div></div><div class="sgao-skeleton-row"><div class="sgao-skeleton sgao-sk-title" style="width:60%"></div><div class="sgao-skeleton sgao-sk-badge"></div></div>
+      </t>
+      <t t-else="">
+
+        <div class="sgao-card" style="margin-bottom:0">
+
+          <!-- En-tête table -->
+          <div class="sgao-tbl-head"
+               style="grid-template-columns:110px minmax(0,1fr) 90px 80px 90px 90px 90px 65px 90px">
+            <div>Code Affaire</div>
+            <div>Objet / Client</div>
+            <div>Budget</div>
+            <div>Caution</div>
+            <div>Pôle</div>
+            <div>Évaluateur</div>
+            <div>Date limite</div>
+            <div>Délai</div>
+            <div>Action</div>
+          </div>
+
+          <t t-if="oppsFiltrees.length === 0">
+            <div style="padding:32px;text-align:center;color:#7A99AB">
+              <div style="font-size:28px;margin-bottom:8px">✅</div>
+              <div style="font-size:13px;font-weight:600;color:#3A5568">
+                Aucune opportunité en attente de validation budgétaire
+              </div>
+            </div>
+          </t>
+          <t t-else="">
+            <t t-foreach="oppsFiltrees" t-as="opp" t-key="opp.id">
+              <div role="row" tabindex="0" class="sgao-tbl-row"
+                   style="grid-template-columns:110px minmax(0,1fr) 90px 80px 90px 90px 90px 65px 90px">
+                <div>
+                  <span class="sgao-t-ref"><t t-esc="opp.code_affaire or opp.reference or '—'"/></span>
+                </div>
+                <div style="min-width:0;overflow:hidden">
+                  <div class="sgao-t-name"><t t-esc="opp.objet"/></div>
+                  <div class="sgao-t-sub"><t t-esc="opp.client"/></div>
+                </div>
+                <div>
+                  <span class="sgao-pill sgao-pill-red"><t t-esc="opp.budget_fmt"/></span>
+                </div>
+                <div style="font-size:12px"><t t-esc="opp.caution_fmt"/></div>
+                <div style="font-size:12px"><t t-esc="opp.pole_nom"/></div>
+                <div style="font-size:11.5px;color:#3A5568"><t t-esc="opp.eval_nom"/></div>
+                <div style="font-size:12px"><t t-esc="opp.date_remise"/></div>
+                <div>
+                  <span t-attf-class="sgao-dl #{opp.urgence_cls}">
+                    <t t-esc="opp.jours"/>j
+                  </span>
+                </div>
+                <div t-on-click.stop="">
+                  <button class="sgao-btn sgao-btn-primary sgao-btn-xs"
+                          t-on-click="(ev) => this.ouvrirValidation(opp, ev)">
+                    Émettre avis →
+                  </button>
+                </div>
+              </div>
+            </t>
+          </t>
+        </div>
+
+      </t>
+    </div><!-- /content -->
+  </div><!-- /main -->
+</t>
+
+
+<!-- ─────────────────────────────────────────────────────────────
+     ÉCRAN 3 — Formulaire de validation budgétaire
+───────────────────────────────────────────────────────────────── -->
+<t t-name="sgao_frontend.VbEcranValidation">
+  <div class="sgao-main">
+
+    <!-- Topbar -->
+    <div class="sgao-topbar">
+      <div>
+        <div class="sgao-tb-sub">SGAO · CID — <span style="color:#1D7EA5">Validation Budgétaire</span></div>
+        <div class="sgao-tb-title">Émettre un avis budgétaire</div>
+      </div>
+    </div>
+
+    <div class="sgao-content">
+
+      
+
+      <!-- Sélecteur d'opportunité -->
+      <div class="sgao-card">
+        <div class="sgao-card-head">
+          <div class="sgao-card-icon">📂</div>
+          <div>
+            <div class="sgao-card-title">Sélectionner une opportunité</div>
+            <div class="sgao-card-sub">Opportunités en attente de validation budgétaire</div>
+          </div>
+        </div>
+        <div class="sgao-card-body">
+          <label class="sgao-lbl" style="display:block;margin-bottom:5px">
+            Opportunité à valider
+          </label>
+          <select class="sgao-ctrl" t-on-change="onOppChange">
+            <option value="">— Sélectionner une opportunité —</option>
+            <t t-foreach="state.oppsOptions" t-as="opt" t-key="opt.id">
+              <option t-att-value="opt.id"
+                      t-att-selected="state.selectedOppId === opt.id">
+                <t t-esc="opt.code_affaire or opt.reference"/> — <t t-esc="opt.objet"/>
+              </option>
+            </t>
+          </select>
+        </div>
+      </div>
+
+      <t t-if="state.loading">
+        <div class="sgao-skeleton-row"><div class="sgao-skeleton sgao-sk-title"></div><div class="sgao-skeleton sgao-sk-badge"></div></div><div class="sgao-skeleton-row"><div class="sgao-skeleton sgao-sk-title" style="width:75%"></div><div class="sgao-skeleton sgao-sk-badge"></div></div><div class="sgao-skeleton-row"><div class="sgao-skeleton sgao-sk-title" style="width:60%"></div><div class="sgao-skeleton sgao-sk-badge"></div></div>
+      </t>
+
+      <!-- Détail opportunité -->
+      <t t-if="state.opp">
+
+        <!-- HERO budgétaire -->
+        <div style="background:#fff;border:0.5px solid #DDE8EE;border-radius:12px;padding:18px 20px;margin-bottom:12px">
+          <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:14px">
+            <div style="flex:1;min-width:0">
+              <div style="font-size:11px;color:#7A99AB;font-family:monospace;margin-bottom:4px"><t t-esc="state.opp.code_affaire or state.opp.reference"/></div>
+              <div style="font-size:15px;font-weight:700;color:#0D2233;line-height:1.45"><t t-esc="state.opp.objet"/></div>
+            </div>
+            <div style="flex-shrink:0">
+              <span style="background:#FEF0F0;color:#C62828;font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px">Budget ≥ 5M MAD — Validation requise</span>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+            <div style="background:#F7F9FB;border-radius:8px;padding:10px 12px">
+              <div style="font-size:10px;color:#7A99AB;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px">Budget estimé</div>
+              <div style="font-size:15px;font-weight:700;color:#0D2233"><t t-esc="state.opp.budget_fmt"/> MAD</div>
+            </div>
+            <div style="background:#F7F9FB;border-radius:8px;padding:10px 12px">
+              <div style="font-size:10px;color:#7A99AB;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px">Caution provisoire</div>
+              <div style="font-size:15px;font-weight:700;color:#0D2233"><t t-esc="state.opp.caution_fmt"/></div>
+            </div>
+            <div style="background:#FEF0F0;border-radius:8px;padding:10px 12px">
+              <div style="font-size:10px;color:#A32D2D;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px">Date limite remise</div>
+              <div style="font-size:15px;font-weight:700;color:#C62828"><t t-esc="state.opp.date_rem_fmt"/></div>
+            </div>
+            <div style="background:#F7F9FB;border-radius:8px;padding:10px 12px">
+              <div style="font-size:10px;color:#7A99AB;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px">Date publication</div>
+              <div style="font-size:15px;font-weight:700;color:#0D2233"><t t-esc="state.opp.date_pub_fmt or '—'"/></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Informations générales -->
+        <div class="sgao-card" style="margin-bottom:12px">
+          <div class="sgao-card-head">
+            <div class="sgao-card-icon">Aa</div>
+            <div class="sgao-card-title">Informations générales</div>
+          </div>
+          <div style="padding:0 14px">
+            <div class="sgao-info-row"><span class="sgao-info-lbl">Code Affaire</span><span class="sgao-info-val sgao-t-ref" style="background:#EEF2F6;color:#475569;font-weight:600;padding:2px 8px;border-radius:4px"><t t-esc="state.opp.code_affaire or 'Nouveau'"/></span></div>
+            <div class="sgao-info-row"><span class="sgao-info-lbl">Référence Client</span><span class="sgao-info-val sgao-t-ref"><t t-esc="state.opp.reference or '—'"/></span></div>
+            <div class="sgao-info-row"><span class="sgao-info-lbl">Source</span><span class="sgao-info-val"><t t-esc="state.opp.source_label or '—'"/></span></div>
+            <div class="sgao-info-row">
+              <span class="sgao-info-lbl">Domaine</span>
+              <span class="sgao-info-val">
+                <t t-if="state.opp.domaine">
+                  <span style="background:#EDE9FE;color:#7C3AED;padding:2px 8px;border-radius:10px;font-weight:600;font-size:11px">🏷 <t t-esc="state.opp.domaine_label"/></span>
+                </t>
+                <t t-else="">—</t>
+              </span>
+            </div>
+            <div class="sgao-info-row"><span class="sgao-info-lbl">Type</span><span class="sgao-info-val"><t t-esc="state.opp.type_label or '—'"/></span></div>
+            <div class="sgao-info-row"><span class="sgao-info-lbl">Client / Maître d'ouvrage</span><span class="sgao-info-val" style="text-align:right;max-width:55%;font-size:12px"><t t-esc="state.opp.client or '—'"/></span></div>
+            <div class="sgao-info-row"><span class="sgao-info-lbl">Pôle porteur</span><span class="sgao-info-val" style="font-weight:600"><t t-esc="state.opp.pole_nom"/></span></div>
+            <div class="sgao-info-row"><span class="sgao-info-lbl">Évaluateur</span><span class="sgao-info-val" style="font-weight:600"><t t-esc="state.opp.eval_nom or '—'"/></span></div>
+            <div class="sgao-info-row"><span class="sgao-info-lbl">Financement</span><span class="sgao-info-val"><t t-esc="state.opp.financement_label or '—'"/></span></div>
+            <t t-if="state.opp.pays or state.opp.ville">
+              <div class="sgao-info-row"><span class="sgao-info-lbl">Pays / Ville</span><span class="sgao-info-val"><t t-esc="state.opp.pays or '—'"/><t t-if="state.opp.ville"> · <t t-esc="state.opp.ville"/></t></span></div>
+            </t>
+            <t t-if="state.opp.adresse_retrait and state.opp.adresse_retrait !== 'false'">
+              <div class="sgao-info-row"><span class="sgao-info-lbl">Retrait dossier</span><span class="sgao-info-val"><t t-esc="state.opp.adresse_retrait"/></span></div>
+            </t>
+            <div class="sgao-info-row"><span class="sgao-info-lbl">Date de publication</span><span class="sgao-info-val"><t t-esc="state.opp.date_pub_fmt or '—'"/></span></div>
+            <div class="sgao-info-row"><span class="sgao-info-lbl">Date limite de remise</span><span class="sgao-info-val"><t t-esc="state.opp.date_rem_fmt or '—'"/></span></div>
+            <div class="sgao-info-row"><span class="sgao-info-lbl">Budget estimé</span><span class="sgao-info-val"><t t-esc="state.opp.budget_fmt"/> MAD</span></div>
+            <div class="sgao-info-row"><span class="sgao-info-lbl">Caution provisoire</span><span class="sgao-info-val"><t t-esc="state.opp.caution_fmt"/></span></div>
+            <div class="sgao-info-row"><span class="sgao-info-lbl">Enregistré le</span><span class="sgao-info-val"><t t-esc="state.opp.date_creation_fmt"/></span></div>
+            <t t-if="state.opp.commentaire">
+              <div class="sgao-info-row"><span class="sgao-info-lbl">Commentaire</span><span class="sgao-info-val" style="font-size:12px;color:#3A5568"><t t-esc="state.opp.commentaire"/></span></div>
+            </t>
+          </div>
+        </div>
+
+
+        <!-- [GED] Dossier DAO — toujours visible -->
+        <div class="sgao-card" t-if="state.opp">
+          <div class="sgao-card-head">
+            <div class="sgao-card-icon">📎</div>
+            <div class="sgao-card-title">Dossier DAO</div>
+          </div>
+          <div t-attf-style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:0.5px solid #DDE8EE;background:{{state.opp.has_rc ? '#E8F7EF' : '#fff'}}">
+            <div style="display:flex;align-items:center;gap:9px">
+              <span>📄</span>
+              <div>
+                <div style="font-size:12px;font-weight:600">RC — Règlement de la Consultation</div>
+                <div t-if="state.opp.has_rc" style="font-size:10.5px;color:#16a34a">Disponible</div>
+                <div t-else="" style="font-size:10.5px;color:#7A99AB">Manquant</div>
+              </div>
+            </div>
+            <div t-if="state.opp.has_rc" style="display:flex;gap:5px">
+              <button class="sgao-btn sgao-btn-outline sgao-btn-xs" t-on-click="() => this.viewDocument(state.opp.dao_rc, state.opp.dao_rc_name)">Voir</button>
+              <button class="sgao-btn sgao-btn-outline sgao-btn-xs" t-on-click="() => this.downloadDocument(state.opp.dao_rc, state.opp.dao_rc_name)">⬇</button>
+            </div>
+            <span t-else="" style="font-size:10.5px;color:#7A99AB">Non disponible</span>
+          </div>
+          <div t-attf-style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:{{state.opp.has_cps ? '#E8F7EF' : '#fff'}}">
+            <div style="display:flex;align-items:center;gap:9px">
+              <span>📋</span>
+              <div>
+                <div style="font-size:12px;font-weight:600">CPS — Cahier des Prescriptions Spéciales</div>
+                <div t-if="state.opp.has_cps" style="font-size:10.5px;color:#16a34a">Disponible</div>
+                <div t-else="" style="font-size:10.5px;color:#7A99AB">Manquant</div>
+              </div>
+            </div>
+            <div t-if="state.opp.has_cps" style="display:flex;gap:5px">
+              <button class="sgao-btn sgao-btn-outline sgao-btn-xs" t-on-click="() => this.viewDocument(state.opp.dao_cps, state.opp.dao_cps_name)">Voir</button>
+              <button class="sgao-btn sgao-btn-outline sgao-btn-xs" t-on-click="() => this.downloadDocument(state.opp.dao_cps, state.opp.dao_cps_name)">⬇</button>
+            </div>
+            <span t-else="" style="font-size:10.5px;color:#7A99AB">Non disponible</span>
+          </div>
+        </div>
+
+        <!-- Décision GO / NOT GO -->
+        <div class="sgao-card">
+          <div class="sgao-card-head">
+            <div class="sgao-card-icon">⚖️</div>
+            <div>
+              <div class="sgao-card-title">Votre avis budgétaire *</div>
+              <div class="sgao-card-sub">Sélectionnez votre décision</div>
+            </div>
+          </div>
+          <div class="sgao-card-body">
+
+            <div class="sgao-dc-grid" style="margin-bottom:16px">
+              <div t-attf-class="sgao-dc #{state.avis === 'go' ? 'sgao-sel-go' : ''}"
+                   t-on-click="() => this.selectAvis('go')">
+                <div class="sgao-dc-ico" style="background:#E8F7EF">✅</div>
+                <div class="sgao-dc-lbl" style="color:#16a34a">GO</div>
+                <div class="sgao-dc-desc">Budget approuvé</div>
+              </div>
+              <div t-attf-class="sgao-dc #{state.avis === 'nogo' ? 'sgao-sel-nogo' : ''}"
+                   t-on-click="() => this.selectNogoVb()">
+                <div class="sgao-dc-ico" style="background:#FEF0F0">❌</div>
+                <div class="sgao-dc-lbl" style="color:#C62828">NOT GO</div>
+                <div class="sgao-dc-desc">Budget non approuvé</div>
+              </div>
+            </div>
+
+
+            <!-- Champs budget/conditions — visibles uniquement après GO -->
+            <t t-if="state.avis === 'go'">
+              <div class="sgao-g2" style="margin-bottom:12px">
+                <div>
+                  <label class="sgao-lbl" style="display:block;margin-bottom:5px">
+                    Budget alloué / confirmé (MAD)
+                  </label>
+                  <input class="sgao-ctrl" type="number"
+                         placeholder="Montant confirmé…"
+                         t-model="state.budgetAlloue"/>
+                </div>
+                <div>
+                  <label class="sgao-lbl" style="display:block;margin-bottom:5px">
+                    Conditions particulières
+                  </label>
+                  <textarea class="sgao-ctrl" rows="2"
+                            placeholder="Plafonds, restrictions…"
+                            t-model="state.conditionBudget"/>
+                </div>
+              </div>
+            </t>
+
+            <!-- Justification NOT GO -->
+            <t t-if="state.avis === 'nogo'">
+              <div style="margin-bottom:12px">
+                <label class="sgao-lbl" style="display:block;margin-bottom:6px;font-size:10.5px;font-weight:700;color:#C62828;text-transform:uppercase">
+                  Justification(s) du refus <span style="color:#C62828">*</span>
+                </label>
+                                            <!-- ══ JUSTIFICATIONS ══ -->
+              <div style="background:#FEF9EC;border:1px solid #FCD34D;border-radius:8px;padding:9px 12px;font-size:12px;color:#92400E;margin-bottom:10px;display:flex;gap:8px;align-items:center">
+                <span>💡</span>
+                <span>Sélectionnez un motif prédéfini ou saisissez librement votre justification.</span>
+              </div>
+              
+              <t t-foreach="state.justifLines" t-as="line" t-key="line_index">
+                <div style="border:1.5px solid #DDE8EE;border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#FAFCFE">
+                  <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
+                    <select style="flex:1;padding:7px 10px;border:1.5px solid #DDE8EE;border-radius:7px;font-size:12.5px;color:#0D2233;background:#fff;cursor:pointer"
+                            t-on-change="ev => this.onJustifSelectChangeVb(line_index, ev)">
+                      <option value="">— Choisir un motif prédéfini —</option>
+                      <t t-foreach="state.motifsVb.filter(m => m.key)" t-as="m" t-key="m.key">
+                        <option t-att-value="m.key" t-att-selected="line.motif_key === m.key"><t t-esc="m.label"/></option>
+                      </t>
+                      <option value="__libre__" t-att-selected="!line.motif_key and line.commentaire">✏ Saisie libre…</option>
+                    </select>
+                    <t t-if="state.justifLines.length > 1">
+                      <button style="width:28px;height:28px;border-radius:6px;background:#FEE2E2;border:1px solid #FCA5A5;color:#DC2626;cursor:pointer;font-size:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center"
+                              t-on-click="() => this.removeJustifLineVb(line_index)">✕</button>
+                    </t>
+                  </div>
+                  <t t-if="!line.motif_key or line.motif_key === '__libre__'">
+                    <input type="text"
+                           style="width:100%;padding:7px 10px;border:1.5px solid #C4D9E8;border-radius:7px;font-size:12.5px;color:#0D2233;box-sizing:border-box;margin-top:2px"
+                           placeholder="Saisissez votre justification libre…"
+                           t-att-value="line.commentaire"
+                           t-on-input="ev => this.onJustifInputVb(line_index, ev)"/>
+                  </t>
+                </div>
+              </t>
+              <button style="display:flex;align-items:center;gap:6px;padding:7px 14px;border:1.5px dashed #1D7EA5;color:#1D7EA5;background:#F0F9FF;border-radius:7px;cursor:pointer;font-size:12.5px;margin-top:2px"
+                      t-on-click="addJustifLineVb">
+                ＋ Ajouter une justification
+              </button>
+              </div>
+            </t>
+
+            <!-- Actions -->
+            <div style="display:flex;gap:9px;justify-content:flex-end;padding-top:8px;border-top:1px solid #DDE8EE;margin-top:8px">
+              <button class="sgao-btn sgao-btn-outline"
+                      t-on-click="() => this.props.onNavigate('liste')">
+                Annuler
+              </button>
+              <button t-attf-class="sgao-btn #{state.avis === 'go' ? 'sgao-btn-go' : state.avis === 'nogo' ? 'sgao-btn-nogo' : 'sgao-btn-primary'}"
+                      t-att-disabled="state.saving"
+                      t-on-click="ouvrirModal">
+                <t t-if="state.saving">Enregistrement…</t>
+                <t t-else="">Confirmer l'avis</t>
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+      </t><!-- /t-if opp -->
+
+    </div><!-- /content -->
+
+    <!-- ── Modal de confirmation ─────────────────────────────── -->
+    <t t-if="state.showModal">
+      <div role="dialog" aria-modal="true" class="sgao-modal-overlay" t-on-click="closeModal">
+        <div class="sgao-modal" t-on-click.stop="">
+          <div class="sgao-modal-head">
+            <span class="sgao-modal-title">Confirmer l'avis budgétaire</span>
+            <button class="sgao-modal-close" t-on-click="closeModal">✕</button>
+          </div>
+          <div class="sgao-modal-body">
+            <p style="font-size:13px;margin-bottom:10px">
+              Vous allez émettre un avis
+              <strong t-if="state.avis === 'go'" style="color:#16a34a">GO — Budget approuvé</strong>
+              <strong t-else="" style="color:#C62828">NOT GO — Budget rejeté</strong>
+              pour l'opportunité <strong t-esc="state.opp.reference"/>.
+            </p>
+            <p t-if="state.avis === 'nogo'" style="font-size:12.5px;color:#3A5568;margin-bottom:10px">
+              Motif : <em t-esc="state.motifRefus"/>
+            </p>
+            <div class="sgao-alert sgao-alert-warn" style="margin-bottom:0">
+              Cette action clôture le workflow d'évaluation budgétaire.
+            </div>
+          </div>
+          <div class="sgao-modal-footer">
+            <button class="sgao-btn sgao-btn-outline" t-on-click="closeModal">
+              Annuler
+            </button>
+            <button t-attf-class="sgao-btn #{state.avis === 'go' ? 'sgao-btn-go' : 'sgao-btn-nogo'}"
+                    t-on-click="confirmerAvis">
+              Confirmer
+            </button>
+          </div>
+        </div>
+      </div>
+    </t>
+
+  </div><!-- /main -->
+</t>
+
+</templates>

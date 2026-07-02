@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo><data>
+
+  <!-- Action opportunités du pôle du Responsable -->
+  <record id="action_opp_responsable" model="ir.actions.act_window">
+    <field name="name">Opportunités de mon pôle</field>
+    <field name="res_model">sgao.opportunite</field>
+    <field name="view_mode">list,form,kanban</field>
+    <field name="domain">[('active','=',True),('statut','in',['affecte_ro']),'|',('responsable_offre_id','=',uid),('pole_id.responsable_id','=',uid)]</field>
+  </record>
+
+  <!-- Vue list Responsable -->
+  <record id="view_opp_list_responsable" model="ir.ui.view">
+    <field name="name">sgao.opportunite.list.responsable</field>
+    <field name="model">sgao.opportunite</field>
+    <field name="arch" type="xml">
+      <list string="Opportunités de mon pôle"
+            decoration-danger="urgence in ('urgent','depasse')"
+            decoration-warning="urgence == 'proche'">
+        <field name="reference"/>
+        <field name="objet"/>
+        <field name="client_id"/>
+        <field name="division_ids" widget="many2many_tags"/>
+        <field name="coordinateur_id"/>
+        <field name="evaluateur_id"/>
+        <field name="date_remise"/>
+        <field name="jours_restants"/>
+        <field name="budget_estime"/>
+        <field name="statut" widget="badge"
+               decoration-warning="statut in ('affecte_ro','affecte_cd','affecte_evaluateur')"
+               decoration-success="statut == 'validee'"
+               decoration-danger="statut in ('rejete','rejete_budget')"/>
+        <field name="urgence" column_invisible="1"/>
+      </list>
+    </field>
+  </record>
+
+</data></odoo>

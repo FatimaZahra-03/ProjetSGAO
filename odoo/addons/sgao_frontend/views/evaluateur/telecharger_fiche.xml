@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo><data>
+
+  <!-- Vue form wizard impression fiche DAO -->
+  <record id="view_wiz_imprimer_fiche_form" model="ir.ui.view">
+    <field name="name">sgao.imprimer.fiche.wizard.form</field>
+    <field name="model">sgao.imprimer.fiche.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Imprimer Fiche Analyse DAO">
+        <sheet>
+          <group string="Fiche sélectionnée">
+            <field name="reference"       readonly="1"/>
+            <field name="opportunite_ref" readonly="1" string="Opportunité"/>
+            <field name="statut_circuit"  readonly="1" string="Statut circuit"/>
+            <field name="decision"        readonly="1"/>
+          </group>
+          <group string="Options d'impression">
+            <field name="inclure_risques"       widget="boolean_toggle"/>
+            <field name="inclure_justificatifs"  widget="boolean_toggle"/>
+            <field name="inclure_signatures"    widget="boolean_toggle"/>
+          </group>
+        </sheet>
+        <footer>
+          <button name="action_imprimer" string="Générer le PDF"
+                  type="object" class="btn-primary"/>
+          <button string="Annuler" class="btn-secondary" special="cancel"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+
+  <!-- Action ouverture wizard impression depuis la fiche -->
+  <record id="action_wiz_imprimer_fiche" model="ir.actions.act_window">
+    <field name="name">Imprimer Fiche DAO</field>
+    <field name="res_model">sgao.imprimer.fiche.wizard</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+    <field name="binding_model_id" ref="sgao_base.model_sgao_fiche_analyse_dao"/>
+    <field name="binding_view_types">form</field>
+  </record>
+
+</data></odoo>

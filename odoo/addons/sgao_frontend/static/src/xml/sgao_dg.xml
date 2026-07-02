@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+<t t-name="sgao_frontend.DashboardDG">
+  <div class="sgao-app">
+    <!-- SIDEBAR DG -->
+    <aside class="sgao-sidebar">
+      <div class="sgao-sb-logo">
+        <div class="sgao-sb-logo-box">
+          <div class="sgao-sb-logo-icon">AO</div>
+          <div><div class="sgao-sb-logo-name">SGAO</div><div class="sgao-sb-logo-sub">CID · GESTION DES AO</div></div>
+        </div>
+      </div>
+      <nav class="sgao-sb-nav">
+        <div class="sgao-sb-section">Principal</div>
+        <div class="sgao-sb-item active"><span class="sgao-sb-icon">🏠</span><span>Tableau de bord</span></div>
+        <div class="sgao-sb-item" t-on-click="openAllOpp"><span class="sgao-sb-icon">📋</span><span>Toutes les opportunités</span><span class="sgao-sb-badge"><t t-esc="state.kpi.total"/></span></div>
+        <div class="sgao-sb-item" t-on-click="openVeille"><span class="sgao-sb-icon">🔍</span><span>Veille IA</span><span class="sgao-sb-badge"><t t-esc="state.kpi.veille"/></span></div>
+        <div class="sgao-sb-section">Workflow DG</div>
+        <div class="sgao-sb-item" t-on-click="openValidation"><span class="sgao-sb-icon">✅</span><span>Validation étude</span><span class="sgao-sb-badge sgao-sb-badge-red"><t t-esc="state.kpi.a_valider"/></span></div>
+        <div class="sgao-sb-item" t-on-click="openAllOpp"><span class="sgao-sb-icon">🔀</span><span>Affectation pôles</span></div>
+        <div class="sgao-sb-item" t-on-click="openBudget"><span class="sgao-sb-icon">💰</span><span>Validation budget ≥5M</span><span class="sgao-sb-badge"><t t-esc="state.kpi.budget"/></span></div>
+        <div class="sgao-sb-item" t-on-click="openFiches"><span class="sgao-sb-icon">✍️</span><span>Signatures électroniques</span><span class="sgao-sb-badge"><t t-esc="state.kpi.fiches_a_signer"/></span></div>
+        <div class="sgao-sb-section">Rapports</div>
+        <div class="sgao-sb-item"><span class="sgao-sb-icon">📊</span><span>Statistiques</span></div>
+      </nav>
+      <div class="sgao-sb-footer">
+        <div class="sgao-sb-profile">
+          <div class="sgao-sb-avatar" style="background:#0F3D56">DG</div>
+          <div>
+            <div class="sgao-sb-pname"><t t-esc="state.userName"/></div>
+            <div class="sgao-sb-prole">Direction Générale</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="sgao-main">
+      <!-- TOPBAR -->
+      <div class="sgao-topbar">
+        <div>
+          <div class="sgao-tb-sub">SGAO · CID</div>
+          <div class="sgao-tb-title">Tableau de bord — Direction Générale</div>
+        </div>
+        <div class="sgao-tb-right">
+          <div class="sgao-notif-btn" t-on-click="openForm">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 18 18"><path d="M9 2a5 5 0 00-5 5v3l-2 2v1h14v-1l-2-2V7a5 5 0 00-5-5z"/><path d="M7 15a2 2 0 004 0"/></svg>
+            <div class="sgao-notif-dot"/>
+          </div>
+          <button class="sgao-btn sgao-btn-primary" t-on-click="openForm">+ Nouvelle opportunité</button>
+        </div>
+      </div>
+
+      <!-- CONTENT -->
+      <div class="sgao-content">
+
+        <!-- Greeting -->
+        <div class="sgao-greeting">
+          <div>
+            <div class="sgao-greeting-hello">Bonjour, <t t-esc="state.userName"/> 👋</div>
+            <div class="sgao-greeting-sub">SGAO · Système de Gestion des Appels d'Offres — CID</div>
+          </div>
+          <div>
+            <div class="sgao-greeting-date"><t t-esc="state.todayLabel"/></div>
+            <div class="sgao-greeting-datesub">Dernière connexion : <t t-esc="state.lastLogin"/></div>
+          </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="sgao-kpi-row" style="grid-template-columns:repeat(5,1fr)">
+          <div role="button" tabindex="0" class="sgao-kpi" t-on-click="openAllOpp">
+            <div class="sgao-kpi-lbl">Total AOs</div>
+            <div class="sgao-kpi-val"><t t-esc="state.kpi.total"/></div>
+            <div class="sgao-kpi-sub">Dans le système</div>
+            <div class="sgao-kpi-stripe" style="background:#0F3D56"/>
+          </div>
+          <div role="button" tabindex="0" class="sgao-kpi" t-on-click="openEnCours">
+            <div class="sgao-kpi-lbl">En cours</div>
+            <div class="sgao-kpi-val" style="color:#C4620C"><t t-esc="state.kpi.en_cours"/></div>
+            <div class="sgao-kpi-sub">En traitement</div>
+            <div class="sgao-kpi-stripe" style="background:#C4620C"/>
+          </div>
+          <div role="button" tabindex="0" class="sgao-kpi" t-on-click="openValidation">
+            <div class="sgao-kpi-lbl">À valider DG</div>
+            <div class="sgao-kpi-val" style="color:#C62828"><t t-esc="state.kpi.a_valider"/></div>
+            <div class="sgao-kpi-sub">Décision requise</div>
+            <div class="sgao-kpi-stripe" style="background:#C62828"/>
+          </div>
+          <div class="sgao-kpi">
+            <div class="sgao-kpi-lbl">Validées</div>
+            <div class="sgao-kpi-val" style="color:#16a34a"><t t-esc="state.kpi.validees"/></div>
+            <div class="sgao-kpi-sub">GO confirmés</div>
+            <div class="sgao-kpi-stripe" style="background:#16a34a"/>
+          </div>
+          <div role="button" tabindex="0" class="sgao-kpi" t-on-click="openVeille">
+            <div class="sgao-kpi-lbl">Veille IA</div>
+            <div class="sgao-kpi-val" style="color:#7C3AED"><t t-esc="state.kpi.veille"/></div>
+            <div class="sgao-kpi-sub">Nouvelles détectées</div>
+            <div class="sgao-kpi-stripe" style="background:#7C3AED"/>
+          </div>
+        </div>
+
+        <div class="sgao-g2">
+
+          <!-- COLONNE GAUCHE -->
+          <div>
+            <!-- AOs à valider -->
+            <div class="sgao-card">
+              <div class="sgao-card-head">
+                <div class="sgao-card-icon">✅</div>
+                <div>
+                  <div class="sgao-card-title">AOs présélectionnés — Décision requise</div>
+                  <div class="sgao-card-sub">Valider pour étude ou rejeter</div>
+                </div>
+                <span class="sgao-pill sgao-pill-red" style="margin-left:auto">
+                  <t t-esc="state.kpi.a_valider"/> urgents
+                </span>
+              </div>
+              <div class="sgao-tbl-head" style="grid-template-columns:90px 1fr 90px 100px 100px">
+                <div>Référence</div><div>Objet</div><div>Budget</div><div>Pôle cible</div><div>Décision</div>
+              </div>
+              <t t-foreach="state.oppAValider" t-as="opp" t-key="opp.id">
+                <div role="row" tabindex="0" class="sgao-tbl-row" style="grid-template-columns:90px 1fr 90px 100px 100px">
+                  <div class="sgao-t-ref" t-esc="opp.code_affaire or opp.reference or '—'"/>
+                  <div>
+                    <div class="sgao-t-name"><t t-esc="opp.objet"/></div>
+                    <div class="sgao-t-sub"><t t-esc="opp.client"/></div>
+                  </div>
+                  <div>
+                    <span t-attf-class="sgao-pill #{opp.budget_class}">
+                      <t t-esc="opp.budget_fmt"/> MAD
+                    </span>
+                  </div>
+                  <div>
+                    <t t-if="opp.pole_id">
+                      <span class="sgao-pill sgao-pill-teal" style="font-size:10.5px"><t t-esc="opp.pole_nom"/></span>
+                    </t>
+                    <t t-else="">
+                      <span class="sgao-pill sgao-pill-gray" style="font-size:10.5px">—</span>
+                    </t>
+                  </div>
+                  <div style="display:flex;gap:4px">
+                    <button class="sgao-btn sgao-btn-go sgao-btn-xs"
+                            t-on-click="() => this.actionGO(opp.id)">GO</button>
+                    <button class="sgao-btn sgao-btn-nogo sgao-btn-xs"
+                            t-on-click="() => this.actionNOGO(opp.id)">NON</button>
+                  </div>
+                </div>
+              </t>
+              <t t-if="state.oppAValider.length === 0">
+                <div style="padding:20px;text-align:center;color:#7A99AB;font-size:12px">
+                  Aucune opportunité en attente de décision.
+                </div>
+              </t>
+            </div>
+
+            <!-- Validation budget -->
+            <div class="sgao-card" t-if="state.oppBudget.length > 0">
+              <div class="sgao-card-head">
+                <div class="sgao-card-icon">💰</div>
+                <div>
+                  <div class="sgao-card-title">Validation budgétaire — AO ≥ 5M MAD</div>
+                  <div class="sgao-card-sub">Après avis DTS</div>
+                </div>
+              </div>
+              <div class="sgao-card-body">
+                <t t-foreach="state.oppBudget" t-as="opp" t-key="opp.id">
+                  <div style="border:1px solid #DDE8EE;border-radius:9px;padding:13px;margin-bottom:10px">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+                      <div>
+                        <div class="sgao-t-name"><t t-esc="opp.objet"/></div>
+                        <div class="sgao-t-sub"><t t-esc="opp.code_affaire or opp.reference or '—'"/> · Avis DTS : <span style="color:#16a34a;font-weight:700">GO</span></div>
+                      </div>
+                      <span class="sgao-pill sgao-pill-red"><t t-esc="opp.budget_fmt"/> MAD</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-size:11px;color:#7A99AB;margin-bottom:4px">
+                      <span>Utilisation du plafond</span>
+                      <span><t t-esc="opp.budget_pct"/>%</span>
+                    </div>
+                    <div class="sgao-budget-track">
+                      <div class="sgao-budget-fill" t-attf-style="width:{{opp.budget_pct}}%"/>
+                    </div>
+                    <div style="display:flex;gap:8px;margin-top:10px">
+                      <button class="sgao-btn sgao-btn-go sgao-btn-sm"
+                              t-on-click="() => this.validerBudget(opp.id)">Valider le budget</button>
+                      <button class="sgao-btn sgao-btn-outline sgao-btn-sm"
+                              t-on-click="() => this.openOpp(opp.id)">Voir détail</button>
+                    </div>
+                  </div>
+                </t>
+              </div>
+            </div>
+          </div>
+
+          <!-- COLONNE DROITE -->
+          <div>
+            <!-- Signatures -->
+            <div class="sgao-card">
+              <div class="sgao-card-head">
+                <div class="sgao-card-icon">✍️</div>
+                <div>
+                  <div class="sgao-card-title">Signatures électroniques en attente</div>
+                  <div class="sgao-card-sub">Fiches DAO à signer</div>
+                </div>
+                <span class="sgao-sb-badge" style="background:#EBF5FF;color:#1A5472;margin-left:auto">
+                  <t t-esc="state.fiches.length"/> fiches
+                </span>
+              </div>
+              <div class="sgao-card-body" style="display:flex;flex-direction:column;gap:9px">
+                <t t-foreach="state.fiches" t-as="fiche" t-key="fiche.id">
+                  <div style="padding:11px;border:1px solid #DDE8EE;border-radius:9px;display:flex;justify-content:space-between;align-items:center">
+                    <div>
+                      <div class="sgao-t-name">Fiche DAO — <t t-esc="fiche.opp_ref"/></div>
+                      <div class="sgao-t-sub"><t t-esc="fiche.opp_objet"/> · <t t-esc="fiche.date_creation"/></div>
+                    </div>
+                    <div style="display:flex;gap:6px">
+                      <button class="sgao-btn sgao-btn-outline sgao-btn-xs"
+                              t-on-click="() => this.openFiche(fiche.id)">Voir</button>
+                      <button class="sgao-btn sgao-btn-primary sgao-btn-xs"
+                              t-on-click="() => this.signerFiche(fiche.id)">✍ Signer</button>
+                    </div>
+                  </div>
+                </t>
+                <t t-if="state.fiches.length === 0">
+                  <div style="text-align:center;padding:16px;color:#7A99AB;font-size:12px">
+                    Aucune fiche en attente de signature.
+                  </div>
+                </t>
+              </div>
+            </div>
+
+            <!-- Pipeline -->
+            <div class="sgao-card">
+              <div class="sgao-card-head">
+                <div class="sgao-card-icon">📊</div>
+                <div>
+                  <div class="sgao-card-title">Vue pipeline</div>
+                  <div class="sgao-card-sub">Répartition par statut</div>
+                </div>
+              </div>
+              <div class="sgao-card-body">
+                <t t-foreach="state.pipeline" t-as="p" t-key="p.label">
+                  <div style="display:flex;align-items:center;gap:9px;margin-bottom:7px">
+                    <div style="font-size:11.5px;color:#3A5568;min-width:160px"><t t-esc="p.label"/></div>
+                    <div style="flex:1;height:18px;background:#EEF3F7;border-radius:4px;overflow:hidden">
+                      <div t-attf-style="height:100%;border-radius:4px;background:{{p.color}};width:{{p.pct}}%;display:flex;align-items:center;padding-left:7px">
+                        <span style="font-size:11px;font-weight:700;color:#fff"><t t-esc="p.count"/></span>
+                      </div>
+                    </div>
+                  </div>
+                </t>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /g2 -->
+      </div><!-- /content -->
+    </div><!-- /main -->
+  </div><!-- /app -->
+</t>
+
+</templates>

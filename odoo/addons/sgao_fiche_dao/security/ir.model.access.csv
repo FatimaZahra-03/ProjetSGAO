@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+sgao_fiche_dao.access_wiz_imprimer_dg,Wizard Imprimer Fiche - DG,sgao_fiche_dao.model_sgao_imprimer_fiche_wizard,sgao_base.group_decisionnaire_strategique,1,1,1,1
+sgao_fiche_dao.access_wiz_imprimer_rp,Wizard Imprimer Fiche - Responsable,sgao_fiche_dao.model_sgao_imprimer_fiche_wizard,sgao_base.group_responsable_opp,1,1,1,1
+sgao_fiche_dao.access_wiz_imprimer_cd,Wizard Imprimer Fiche - Coordinateur,sgao_fiche_dao.model_sgao_imprimer_fiche_wizard,sgao_base.group_coordinateur_etude,1,1,1,1
+sgao_fiche_dao.access_wiz_imprimer_ing,Wizard Imprimer Fiche - Evaluateur,sgao_fiche_dao.model_sgao_imprimer_fiche_wizard,sgao_base.group_evaluateur_opp,1,1,1,1

@@ -1,0 +1,359 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="1">
+
+    <!--
+    ═══════════════════════════════════════════════════════════════
+     SGAO — Record Rules (sécurité au niveau des lignes)
+    ───────────────────────────────────────────────────────────────
+     Principe :
+       • DG / Veilleur           → vision globale (toutes opportunités)
+       • Validateur Budgétaire   → vision globale (en lecture+écriture)
+       • Responsable Opp (DP)    → son pôle uniquement
+       • Coordinateur (CD)       → sa division uniquement
+       • Évaluateur (Ingénieur)  → uniquement ses affectations
+       • Cadre Administratif     → seulement les opp. validées
+       • Chef division secondaire → lecture seule sur opp. concernées
+    ═══════════════════════════════════════════════════════════════
+    -->
+
+    <!-- ── sgao.opportunite ───────────────────────────────────── -->
+
+    <record id="rule_opp_dg_all" model="ir.rule">
+      <field name="name">Opportunité — DG voit tout</field>
+      <field name="model_id" ref="sgao_base.model_sgao_opportunite"/>
+      <field name="groups" eval="[(4, ref('sgao_base.group_decisionnaire_strategique'))]"/>
+      <field name="domain_force">[(1, '=', 1)]</field>
+      <field name="perm_read"   eval="True"/>
+      <field name="perm_write"  eval="True"/>
+      <field name="perm_create" eval="False"/>
+      <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_opp_veilleur_all" model="ir.rule">
+      <field name="name">Opportunité — Veilleur voit tout</field>
+      <field name="model_id" ref="sgao_base.model_sgao_opportunite"/>
+      <field name="groups" eval="[(4, ref('sgao_base.group_veilleur_opp'))]"/>
+      <field name="domain_force">[(1, '=', 1)]</field>
+      <field name="perm_read"   eval="True"/>
+      <field name="perm_write"  eval="True"/>
+      <field name="perm_create" eval="True"/>
+      <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_opp_validateur_budget" model="ir.rule">
+      <field name="name">Opportunité — Validateur Budget voit tout</field>
+      <field name="model_id" ref="sgao_base.model_sgao_opportunite"/>
+      <field name="groups" eval="[(4, ref('sgao_base.group_validateur_budgetaire'))]"/>
+      <field name="domain_force">[(1, '=', 1)]</field>
+      <field name="perm_read"   eval="True"/>
+      <field name="perm_write"  eval="True"/>
+      <field name="perm_create" eval="False"/>
+      <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- Responsable : son pôle (porteur ou contributeur dont il est RO) -->
+    <record id="rule_opp_responsable_pole" model="ir.rule">
+      <field name="name">Opportunité — Responsable Pôle (porteur ou contributeur)</field>
+      <field name="model_id" ref="sgao_base.model_sgao_opportunite"/>
+      <field name="groups" eval="[(4, ref('sgao_base.group_responsable_opp'))]"/>
+      <field name="domain_force">['|',
+        ('participation_ids.responsable_offre_id', '=', user.id),
+        ('participation_ids.pole_id.responsable_id', '=', user.id)
+      ]</field>
+      <field name="perm_read"   eval="True"/>
+      <field name="perm_write"  eval="True"/>
+      <field name="perm_create" eval="False"/>
+      <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!--
+      Coordinateur : sa division principale OU secondaire OU coordinateur désigné.
+      perm_write=True : le chef de division PRINCIPALE a besoin d'écrire
+      (affectation évaluateur). Les divisions secondaires n'ont que perm_read
+      via rule_opp_division_secondaire ci-dessous — les deux règles coexistent
+      et Odoo applique un OR entre les règles du même groupe.
+    -->
+    <record id="rule_opp_coordinateur" model="ir.rule">
+      <field name="name">Opportunité — Coordinateur (sa division)</field>
+      <field name="model_id" ref="sgao_base.model_sgao_opportunite"/>
+      <field name="groups" eval="[(4, ref('sgao_base.group_coordinateur_etude'))]"/>
+      <field name="domain_force">['|', '|', '|',
+        ('participation_ids.coordinateur_id', '=', user.id),
+        ('participation_ids.division_ids.chef_division_id', '=', user.id),
+        ('coordinateur_id', '=', user.id),
+        ('division_ids.chef_division_id', '=', user.id)
+      ]</field>
+      <field name="perm_read"   eval="True"/>
+      <field name="perm_write"  eval="True"/>
+      <field name="perm_create" eval="False"/>
+      <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!--
+      Divisions secondaires — lecture seule sur l'opportunité.
+      peut consulter l'opportunité mais ne peut pas la modifier.
+      Odoo fait un OR entre toutes les règles d'un même groupe :
+      cette règle + rule_opp_coordinateur donnent lecture à tous les chefs
+      de division (principale ou secondaire), mais seul le chef de division
+      principale bénéficie du perm_write via rule_opp_coordinateur.
+    -->
+    <record id="rule_opp_division_secondaire" model="ir.rule">
+      <field name="name">Opportunité — Chef division secondaire (lecture)</field>
+      <field name="model_id" ref="sgao_base.model_sgao_opportunite"/>
+      <field name="groups" eval="[(4, ref('sgao_base.group_coordinateur_etude'))]"/>
+      <field name="domain_force">[('participation_ids.division_ids.chef_division_id', '=', user.id)]</field>
+      <field name="perm_read"   eval="True"/>
+      <field name="perm_write"  eval="False"/>
+      <field name="perm_create" eval="False"/>
+      <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- Évaluateur : ses affectations (sur toute participation) -->
+    <record id="rule_opp_evaluateur" model="ir.rule">
+      <field name="name">Opportunité — Évaluateur (ses affectations au stade évaluation)</field>
+      <field name="model_id" ref="sgao_base.model_sgao_opportunite"/>
+      <field name="groups" eval="[(4, ref('sgao_base.group_evaluateur_opp'))]"/>
+      <field name="domain_force">['|',
+        ('participation_ids.evaluateur_id', '=', user.id),
+        ('evaluateur_id', '=', user.id)
+      ]</field>
+      <field name="perm_read"   eval="True"/>
+      <field name="perm_write"  eval="True"/>
+      <field name="perm_create" eval="False"/>
+      <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- Cadre Administratif : seulement les opportunités validées ou en préparation -->
+    <record id="rule_opp_cadre_admin" model="ir.rule">
+      <field name="name">Opportunité — Cadre Admin (validées uniquement)</field>
+      <field name="model_id" ref="sgao_base.model_sgao_opportunite"/>
+      <field name="groups" eval="[(4, ref('sgao_base.group_cadre_administratif'))]"/>
+      <field name="domain_force">[
+        ('statut', 'in', ['validee', 'en_preparation', 'soumise'])
+      ]</field>
+      <field name="perm_read"   eval="True"/>
+      <field name="perm_write"  eval="False"/>
+      <field name="perm_create" eval="False"/>
+      <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- ── sgao.fiche.analyse.dao ──────────────────────────────── -->
+
+    <record id="rule_fiche_dg_all" model="ir.rule">
+      <field name="name">Fiche DAO — DG/Validateur voit tout</field>
+      <field name="model_id" ref="sgao_base.model_sgao_fiche_analyse_dao"/>
+      <field name="groups" eval="[
+        (4, ref('sgao_base.group_decisionnaire_strategique')),
+        (4, ref('sgao_base.group_validateur_budgetaire'))
+      ]"/>
+      <field name="domain_force">[(1, '=', 1)]</field>
+      <field name="perm_read"   eval="True"/>
+      <field name="perm_write"  eval="True"/>
+      <field name="perm_create" eval="False"/>
+      <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_fiche_evaluateur" model="ir.rule">
+      <field name="name">Fiche DAO — Évaluateur (ses fiches)</field>
+      <field name="model_id" ref="sgao_base.model_sgao_fiche_analyse_dao"/>
+      <field name="groups" eval="[(4, ref('sgao_base.group_evaluateur_opp'))]"/>
+      <!-- [FIX PDF] evaluateur_id est un stored field direct sur la fiche
+           → fonctionne même si l'opportunité ou la participation est archivée.
+           participation_id.evaluateur_id peut retourner False si la participation
+           est archivée, ce qui excluait la fiche de façon incorrecte. -->
+      <field name="domain_force">['|', '|',
+        ('evaluateur_id', '=', user.id),
+        ('participation_id.evaluateur_id', '=', user.id),
+        ('opportunite_id.evaluateur_id', '=', user.id)
+      ]</field>
+      <field name="perm_read"   eval="True"/>
+      <field name="perm_write"  eval="True"/>
+      <field name="perm_create" eval="True"/>
+      <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- Règle create séparée : l'évaluateur peut créer sans contrainte de domaine -->
+    <record id="rule_fiche_evaluateur_create" model="ir.rule">
+      <field name="name">Fiche DAO — Évaluateur (création)</field>
+      <field name="model_id" ref="sgao_base.model_sgao_fiche_analyse_dao"/>
+      <field name="groups" eval="[(4, ref('sgao_base.group_evaluateur_opp'))]"/>
+      <field name="domain_force">[(1, '=', 1)]</field>
+      <field name="perm_read"   eval="False"/>
+      <field name="perm_write"  eval="False"/>
+      <field name="perm_create" eval="True"/>
+      <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_fiche_responsable" model="ir.rule">
+      <field name="name">Fiche DAO — Responsable Pôle (porteur ou contributeur)</field>
+      <field name="model_id" ref="sgao_base.model_sgao_fiche_analyse_dao"/>
+      <field name="groups" eval="[(4, ref('sgao_base.group_responsable_opp'))]"/>
+      <field name="domain_force">['|', '|',
+        ('opportunite_id.participation_ids.responsable_offre_id', '=', user.id),
+        ('opportunite_id.participation_ids.pole_id.responsable_id', '=', user.id),
+        ('participation_id.responsable_offre_id', '=', user.id)
+      ]</field>
+      <field name="perm_read"   eval="True"/>
+      <field name="perm_write"  eval="True"/>
+      <field name="perm_create" eval="False"/>
+      <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!--
+      Coordinateur fiche DAO : division principale uniquement pour l'écriture.
+      Les divisions secondaires accèdent en lecture via rule_fiche_division_secondaire.
+    -->
+    <record id="rule_fiche_coordinateur" model="ir.rule">
+      <field name="name">Fiche DAO — Coordinateur (sa participation)</field>
+      <field name="model_id" ref="sgao_base.model_sgao_fiche_analyse_dao"/>
+      <field name="groups" eval="[(4, ref('sgao_base.group_coordinateur_etude'))]"/>
+      <field name="domain_force">['|', '|', '|',
+        ('participation_id.coordinateur_id', '=', user.id),
+        ('participation_id.division_ids.chef_division_id', '=', user.id),
+        ('opportunite_id.coordinateur_id', '=', user.id),
+        ('opportunite_id.participation_ids.coordinateur_id', '=', user.id)
+      ]</field>
+      <field name="perm_read"   eval="True"/>
+      <field name="perm_write"  eval="True"/>
+      <field name="perm_create" eval="True"/>
+      <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!--
+      Divisions secondaires — lecture seule sur la fiche DAO.
+      Le chef de division secondaire peut consulter la fiche de la participation
+      à laquelle sa division est rattachée, sans pouvoir la modifier.
+    -->
+    <record id="rule_fiche_division_secondaire" model="ir.rule">
+      <field name="name">Fiche DAO — Chef division secondaire (lecture)</field>
+      <field name="model_id" ref="sgao_base.model_sgao_fiche_analyse_dao"/>
+      <field name="groups" eval="[(4, ref('sgao_base.group_coordinateur_etude'))]"/>
+      <field name="domain_force">[('participation_id.division_ids.chef_division_id', '=', user.id)]</field>
+      <field name="perm_read"   eval="True"/>
+      <field name="perm_write"  eval="False"/>
+      <field name="perm_create" eval="False"/>
+      <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- ── sgao.participation.pole ─────────────────────────────── -->
+
+    <record id="rule_participation_dg_all" model="ir.rule">
+      <field name="name">Participation Pôle — DG voit tout</field>
+      <field name="model_id" ref="sgao_base.model_sgao_participation_pole"/>
+      <field name="groups" eval="[(4, ref('sgao_base.group_decisionnaire_strategique'))]"/>
+      <field name="domain_force">[(1, '=', 1)]</field>
+      <field name="perm_read"   eval="True"/>
+      <field name="perm_write"  eval="True"/>
+      <field name="perm_create" eval="True"/>
+      <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- RO : voit et gère ses participations (porteur ou contributeur) -->
+    <record id="rule_participation_responsable" model="ir.rule">
+      <field name="name">Participation Pôle — Responsable (ses participations)</field>
+      <field name="model_id" ref="sgao_base.model_sgao_participation_pole"/>
+      <field name="groups" eval="[(4, ref('sgao_base.group_responsable_opp'))]"/>
+      <field name="domain_force">[(1, '=', 1)]</field>
+      <field name="perm_read"   eval="True"/>
+      <field name="perm_write"  eval="True"/>
+      <field name="perm_create" eval="True"/>
+      <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- RO porteur : peut aussi voir les participations contributeurs de son opportunité -->
+    <record id="rule_participation_ro_porteur_voit_contributeurs" model="ir.rule">
+      <field name="name">Participation Pôle — RO Porteur voit contributeurs</field>
+      <field name="model_id" ref="sgao_base.model_sgao_participation_pole"/>
+      <field name="groups" eval="[(4, ref('sgao_base.group_responsable_opp'))]"/>
+      <field name="domain_force">['|',
+        ('opportunite_id.participation_ids.responsable_offre_id', '=', user.id),
+        ('opportunite_id.participation_ids.pole_id.responsable_id', '=', user.id)
+      ]</field>
+      <field name="perm_read"   eval="True"/>
+      <field name="perm_write"  eval="False"/>
+      <field name="perm_create" eval="False"/>
+      <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!--
+      Coordinateur participation : division principale ou coordinateur désigné.
+      Le coordinateur voit TOUTES les participations (porteur + contributeurs)
+      de ses opportunités, même les contributeurs sans division affectée.
+      Les chefs de divisions secondaires voient la participation en lecture
+      via rule_participation_division_secondaire.
+    -->
+    <record id="rule_participation_coordinateur" model="ir.rule">
+      <field name="name">Participation Pôle — Coordinateur (sa participation + contributeurs de ses opps)</field>
+      <field name="model_id" ref="sgao_base.model_sgao_participation_pole"/>
+      <field name="groups" eval="[(4, ref('sgao_base.group_coordinateur_etude'))]"/>
+      <field name="domain_force">['|', '|', '|', '|',
+        ('coordinateur_id', '=', user.id),
+        ('division_ids.chef_division_id', '=', user.id),
+        ('opportunite_id.participation_ids.coordinateur_id', '=', user.id),
+        ('opportunite_id.participation_ids.division_ids.chef_division_id', '=', user.id),
+        ('opportunite_id.coordinateur_id', '=', user.id)
+      ]</field>
+      <field name="perm_read"   eval="True"/>
+      <field name="perm_write"  eval="True"/>
+      <field name="perm_create" eval="False"/>
+      <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!--
+      Divisions secondaires — lecture seule sur la participation.
+      Permet au chef de division secondaire de voir l'état de la participation
+      (statut, division principale désignée, etc.) sans pouvoir la modifier.
+    -->
+    <record id="rule_participation_division_secondaire" model="ir.rule">
+      <field name="name">Participation Pôle — Chef division secondaire (lecture)</field>
+      <field name="model_id" ref="sgao_base.model_sgao_participation_pole"/>
+      <field name="groups" eval="[(4, ref('sgao_base.group_coordinateur_etude'))]"/>
+      <field name="domain_force">[('division_ids.chef_division_id', '=', user.id)]</field>
+      <field name="perm_read"   eval="True"/>
+      <field name="perm_write"  eval="False"/>
+      <field name="perm_create" eval="False"/>
+      <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_participation_evaluateur" model="ir.rule">
+      <field name="name">Participation Pôle — Évaluateur (toutes participations de ses opportunités)</field>
+      <field name="model_id" ref="sgao_base.model_sgao_participation_pole"/>
+      <field name="groups" eval="[(4, ref('sgao_base.group_evaluateur_opp'))]"/>
+      <!-- L'évaluateur peut lire toutes les participations d'une opportunité
+           sur laquelle il intervient (porteur OU contributeur).
+           Cela permet d'afficher le bloc Pôles & Équipe complet dans le détail. -->
+      <field name="domain_force">['|',
+        ('evaluateur_id', '=', user.id),
+        ('opportunite_id.participation_ids.evaluateur_id', '=', user.id)
+      ]</field>
+      <field name="perm_read"   eval="True"/>
+      <field name="perm_write"  eval="False"/>
+      <field name="perm_create" eval="False"/>
+      <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_participation_validateur" model="ir.rule">
+      <field name="name">Participation Pôle — Validateur Budget (tout)</field>
+      <field name="model_id" ref="sgao_base.model_sgao_participation_pole"/>
+      <field name="groups" eval="[(4, ref('sgao_base.group_validateur_budgetaire'))]"/>
+      <field name="domain_force">[(1, '=', 1)]</field>
+      <field name="perm_read"   eval="True"/>
+      <field name="perm_write"  eval="True"/>
+      <field name="perm_create" eval="False"/>
+      <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_fiche_cadre_admin" model="ir.rule">
+      <field name="name">Fiche DAO — Cadre Admin (lecture)</field>
+      <field name="model_id" ref="sgao_base.model_sgao_fiche_analyse_dao"/>
+      <field name="groups" eval="[(4, ref('sgao_base.group_cadre_administratif'))]"/>
+      <field name="domain_force">[(1, '=', 1)]</field>
+      <field name="perm_read"   eval="True"/>
+      <field name="perm_write"  eval="False"/>
+      <field name="perm_create" eval="False"/>
+      <field name="perm_unlink" eval="False"/>
+    </record>
+
+  </data>
+</odoo>

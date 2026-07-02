@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo><data>
+
+  <!-- Dashboard DG / Décisionnaire Stratégique -->
+  <record id="action_sgao_dashboard" model="ir.actions.client">
+    <field name="name">Tableau de bord SGAO</field>
+    <field name="tag">sgao_dashboard</field>
+    <field name="target">main</field>
+  </record>
+
+  <!-- VEILLEUR OPPORTUNITÉ — Interface complète OWL (4 écrans) -->
+  <record id="action_sgao_veilleur_opp_view" model="ir.actions.client">
+    <field name="name">Tableau de bord</field>
+    <field name="tag">sgao_veilleur_opp_view</field>
+    <field name="target">main</field>
+  </record>
+
+  <!-- DÉCISIONNAIRE STRATÉGIQUE — Interface complète OWL (4 écrans) -->
+  <record id="action_sgao_decisionnaire_view" model="ir.actions.client">
+    <field name="name">Tableau de bord</field>
+    <field name="tag">sgao_decisionnaire_view</field>
+    <field name="target">main</field>
+  </record>
+
+  <!-- RESPONSABLE OPPORTUNITÉ — Interface complète OWL (4 écrans) -->
+  <record id="action_sgao_responsable_view" model="ir.actions.client">
+    <field name="name">Tableau de bord</field>
+    <field name="tag">sgao_responsable_view</field>
+    <field name="target">main</field>
+  </record>
+
+  <!-- COORDINATEUR ÉTUDE — Interface complète OWL (4 écrans) -->
+  <record id="action_sgao_coordinateur_view" model="ir.actions.client">
+    <field name="name">Tableau de bord</field>
+    <field name="tag">sgao_coordinateur_view</field>
+    <field name="target">main</field>
+  </record>
+
+  <!-- ÉVALUATEUR OPPORTUNITÉ — Interface complète OWL (5 écrans) -->
+  <record id="action_sgao_evaluateur_view" model="ir.actions.client">
+    <field name="name">Tableau de bord</field>
+    <field name="tag">sgao_evaluateur_view</field>
+    <field name="target">main</field>
+  </record>
+
+  <!-- VALIDATEUR BUDGÉTAIRE — Interface complète OWL (3 écrans) -->
+  <record id="action_sgao_validateur_view" model="ir.actions.client">
+    <field name="name">Tableau de bord</field>
+    <field name="tag">sgao_validateur_view</field>
+    <field name="target">main</field>
+  </record>
+
+  <!-- CADRE ADMINISTRATIF — Interface OWL (soumission dossiers) -->
+  <record id="action_sgao_cadre_admin_view" model="ir.actions.client">
+    <field name="name">Tableau de bord</field>
+    <field name="tag">sgao_cadre_admin_view</field>
+    <field name="target">main</field>
+  </record>
+
+</data></odoo>

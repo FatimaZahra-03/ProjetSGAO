@@ -1,0 +1,104 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+sgao_base.access_opp_veilleur,Opportunité - Veilleur,sgao_base.model_sgao_opportunite,sgao_base.group_veilleur_opp,1,1,1,1
+sgao_base.access_opp_dg,Opportunité - DG,sgao_base.model_sgao_opportunite,sgao_base.group_decisionnaire_strategique,1,1,0,0
+sgao_base.access_opp_responsable,Opportunité - Responsable Pôle,sgao_base.model_sgao_opportunite,sgao_base.group_responsable_opp,1,1,0,0
+sgao_base.access_opp_coordinateur,Opportunité - Coordinateur Division,sgao_base.model_sgao_opportunite,sgao_base.group_coordinateur_etude,1,1,0,0
+sgao_base.access_opp_evaluateur,Opportunité - Évaluateur,sgao_base.model_sgao_opportunite,sgao_base.group_evaluateur_opp,1,1,0,0
+sgao_base.access_opp_validateur_budget,Opportunité - Validateur Budget,sgao_base.model_sgao_opportunite,sgao_base.group_validateur_budgetaire,1,1,0,0
+sgao_base.access_opp_cadre_admin,Opportunité - Cadre Admin (lecture),sgao_base.model_sgao_opportunite,sgao_base.group_cadre_administratif,1,0,0,0
+sgao_base.access_dao_veilleur,Dossier DAO - Veilleur,sgao_base.model_sgao_dossier_dao,sgao_base.group_veilleur_opp,1,1,1,0
+sgao_base.access_dao_dg,Dossier DAO - DG (lecture),sgao_base.model_sgao_dossier_dao,sgao_base.group_decisionnaire_strategique,1,0,0,0
+sgao_base.access_dao_responsable,Dossier DAO - Responsable (lecture),sgao_base.model_sgao_dossier_dao,sgao_base.group_responsable_opp,1,0,0,0
+sgao_base.access_dao_coordinateur,Dossier DAO - Coordinateur (lecture),sgao_base.model_sgao_dossier_dao,sgao_base.group_coordinateur_etude,1,0,0,0
+sgao_base.access_dao_evaluateur,Dossier DAO - Évaluateur,sgao_base.model_sgao_dossier_dao,sgao_base.group_evaluateur_opp,1,1,0,0
+sgao_base.access_dao_validateur,Dossier DAO - Validateur Budget (lecture),sgao_base.model_sgao_dossier_dao,sgao_base.group_validateur_budgetaire,1,0,0,0
+sgao_base.access_fiche_dg,Fiche DAO - DG,sgao_base.model_sgao_fiche_analyse_dao,sgao_base.group_decisionnaire_strategique,1,1,0,0
+sgao_base.access_fiche_responsable,Fiche DAO - Responsable Pôle,sgao_base.model_sgao_fiche_analyse_dao,sgao_base.group_responsable_opp,1,1,1,0
+sgao_base.access_fiche_coordinateur,Fiche DAO - Coordinateur,sgao_base.model_sgao_fiche_analyse_dao,sgao_base.group_coordinateur_etude,1,1,1,0
+sgao_base.access_fiche_evaluateur,Fiche DAO - Évaluateur,sgao_base.model_sgao_fiche_analyse_dao,sgao_base.group_evaluateur_opp,1,1,1,0
+sgao_base.access_fiche_validateur,Fiche DAO - Validateur Budget,sgao_base.model_sgao_fiche_analyse_dao,sgao_base.group_validateur_budgetaire,1,1,0,0
+sgao_base.access_fiche_cadre,Fiche DAO - Cadre Admin (lecture),sgao_base.model_sgao_fiche_analyse_dao,sgao_base.group_cadre_administratif,1,0,0,0
+sgao_base.access_risque_evaluateur,Risque - Évaluateur (CRUD),sgao_base.model_sgao_risque,sgao_base.group_evaluateur_opp,1,1,1,1
+sgao_base.access_risque_coordinateur,Risque - Coordinateur,sgao_base.model_sgao_risque,sgao_base.group_coordinateur_etude,1,1,1,0
+sgao_base.access_risque_responsable,Risque - Responsable Pôle,sgao_base.model_sgao_risque,sgao_base.group_responsable_opp,1,1,1,0
+sgao_base.access_risque_lecture,Risque - Lecture DG/Validateur,sgao_base.model_sgao_risque,sgao_base.group_decisionnaire_strategique,1,0,0,0
+
+sgao_base.access_pole_admin,Pôle - Admin,sgao_base.model_sgao_pole,base.group_system,1,1,1,1
+sgao_base.access_pole_lecture,Pôle - Lecture tous SGAO,sgao_base.model_sgao_pole,sgao_base.group_veilleur_opp,1,0,0,0
+sgao_base.access_division_admin,Division - Admin,sgao_base.model_sgao_division,base.group_system,1,1,1,1
+sgao_base.access_division_lecture,Division - Lecture tous SGAO,sgao_base.model_sgao_division,sgao_base.group_veilleur_opp,1,0,0,0
+
+sgao_base.access_veille_veilleur,Veille IA - Veilleur (CRUD),sgao_base.model_sgao_veille,sgao_base.group_veilleur_opp,1,1,1,1
+sgao_base.access_veille_dg,Veille IA - DG (lecture),sgao_base.model_sgao_veille,sgao_base.group_decisionnaire_strategique,1,0,0,0
+sgao_base.access_attachment_veilleur,Attachment - Veilleur (CRUD),base.model_ir_attachment,sgao_base.group_veilleur_opp,1,1,1,0
+sgao_base.access_attachment_dg,Attachment - DG,base.model_ir_attachment,sgao_base.group_decisionnaire_strategique,1,1,0,0
+sgao_base.access_attachment_responsable,Attachment - Responsable Pôle,base.model_ir_attachment,sgao_base.group_responsable_opp,1,0,0,0
+sgao_base.access_attachment_coordinateur,Attachment - Coordinateur,base.model_ir_attachment,sgao_base.group_coordinateur_etude,1,0,0,0
+sgao_base.access_attachment_evaluateur,Attachment - Évaluateur,base.model_ir_attachment,sgao_base.group_evaluateur_opp,1,1,1,0
+sgao_base.access_attachment_validateur,Attachment - Validateur Budget,base.model_ir_attachment,sgao_base.group_validateur_budgetaire,1,0,0,0
+sgao_base.access_attachment_cadre,Attachment - Cadre Admin (lecture),base.model_ir_attachment,sgao_base.group_cadre_administratif,1,0,0,0
+sgao_base.access_participation_dg,Participation Pôle - DG,sgao_base.model_sgao_participation_pole,sgao_base.group_decisionnaire_strategique,1,1,1,1
+sgao_base.access_participation_responsable,Participation Pôle - Responsable,sgao_base.model_sgao_participation_pole,sgao_base.group_responsable_opp,1,1,1,1
+sgao_base.access_participation_coordinateur,Participation Pôle - Coordinateur,sgao_base.model_sgao_participation_pole,sgao_base.group_coordinateur_etude,1,1,0,0
+sgao_base.access_participation_evaluateur,Participation Pôle - Évaluateur,sgao_base.model_sgao_participation_pole,sgao_base.group_evaluateur_opp,1,0,0,0
+sgao_base.access_participation_validateur,Participation Pôle - Validateur Budget,sgao_base.model_sgao_participation_pole,sgao_base.group_validateur_budgetaire,1,1,0,0
+sgao_base.access_participation_cadre,Participation Pôle - Cadre Admin,sgao_base.model_sgao_participation_pole,sgao_base.group_cadre_administratif,1,0,0,0
+sgao_base.access_opp_dg,Opportunité - DG,sgao_base.model_sgao_opportunite,sgao_base.group_decisionnaire_strategique,1,1,0,0
+sgao_base.access_opp_responsable,Opportunité - Responsable Pôle,sgao_base.model_sgao_opportunite,sgao_base.group_responsable_opp,1,1,0,0
+sgao_base.access_opp_coordinateur,Opportunité - Coordinateur Division,sgao_base.model_sgao_opportunite,sgao_base.group_coordinateur_etude,1,1,0,0
+sgao_base.access_opp_evaluateur,Opportunité - Évaluateur,sgao_base.model_sgao_opportunite,sgao_base.group_evaluateur_opp,1,1,0,0
+sgao_base.access_opp_validateur_budget,Opportunité - Validateur Budget,sgao_base.model_sgao_opportunite,sgao_base.group_validateur_budgetaire,1,1,0,0
+sgao_base.access_opp_cadre_admin,Opportunité - Cadre Admin (lecture),sgao_base.model_sgao_opportunite,sgao_base.group_cadre_administratif,1,0,0,0
+sgao_base.access_dao_veilleur,Dossier DAO - Veilleur,sgao_base.model_sgao_dossier_dao,sgao_base.group_veilleur_opp,1,1,1,0
+sgao_base.access_dao_dg,Dossier DAO - DG (lecture),sgao_base.model_sgao_dossier_dao,sgao_base.group_decisionnaire_strategique,1,0,0,0
+sgao_base.access_dao_responsable,Dossier DAO - Responsable (lecture),sgao_base.model_sgao_dossier_dao,sgao_base.group_responsable_opp,1,0,0,0
+sgao_base.access_dao_coordinateur,Dossier DAO - Coordinateur (lecture),sgao_base.model_sgao_dossier_dao,sgao_base.group_coordinateur_etude,1,0,0,0
+sgao_base.access_dao_evaluateur,Dossier DAO - Évaluateur,sgao_base.model_sgao_dossier_dao,sgao_base.group_evaluateur_opp,1,1,0,0
+sgao_base.access_dao_validateur,Dossier DAO - Validateur Budget (lecture),sgao_base.model_sgao_dossier_dao,sgao_base.group_validateur_budgetaire,1,0,0,0
+sgao_base.access_fiche_dg,Fiche DAO - DG,sgao_base.model_sgao_fiche_analyse_dao,sgao_base.group_decisionnaire_strategique,1,1,0,0
+sgao_base.access_fiche_responsable,Fiche DAO - Responsable Pôle,sgao_base.model_sgao_fiche_analyse_dao,sgao_base.group_responsable_opp,1,1,1,0
+sgao_base.access_fiche_coordinateur,Fiche DAO - Coordinateur,sgao_base.model_sgao_fiche_analyse_dao,sgao_base.group_coordinateur_etude,1,1,1,0
+sgao_base.access_fiche_evaluateur,Fiche DAO - Évaluateur,sgao_base.model_sgao_fiche_analyse_dao,sgao_base.group_evaluateur_opp,1,1,1,0
+sgao_base.access_fiche_validateur,Fiche DAO - Validateur Budget,sgao_base.model_sgao_fiche_analyse_dao,sgao_base.group_validateur_budgetaire,1,1,0,0
+sgao_base.access_fiche_cadre,Fiche DAO - Cadre Admin (lecture),sgao_base.model_sgao_fiche_analyse_dao,sgao_base.group_cadre_administratif,1,0,0,0
+sgao_base.access_risque_evaluateur,Risque - Évaluateur (CRUD),sgao_base.model_sgao_risque,sgao_base.group_evaluateur_opp,1,1,1,1
+sgao_base.access_risque_coordinateur,Risque - Coordinateur,sgao_base.model_sgao_risque,sgao_base.group_coordinateur_etude,1,1,1,0
+sgao_base.access_risque_responsable,Risque - Responsable Pôle,sgao_base.model_sgao_risque,sgao_base.group_responsable_opp,1,1,1,0
+sgao_base.access_risque_lecture,Risque - Lecture DG/Validateur,sgao_base.model_sgao_risque,sgao_base.group_decisionnaire_strategique,1,0,0,0
+
+sgao_base.access_pole_admin,Pôle - Admin,sgao_base.model_sgao_pole,base.group_system,1,1,1,1
+sgao_base.access_pole_lecture,Pôle - Lecture tous SGAO,sgao_base.model_sgao_pole,sgao_base.group_veilleur_opp,1,0,0,0
+sgao_base.access_division_admin,Division - Admin,sgao_base.model_sgao_division,base.group_system,1,1,1,1
+sgao_base.access_division_lecture,Division - Lecture tous SGAO,sgao_base.model_sgao_division,sgao_base.group_veilleur_opp,1,0,0,0
+
+sgao_base.access_veille_veilleur,Veille IA - Veilleur (CRUD),sgao_base.model_sgao_veille,sgao_base.group_veilleur_opp,1,1,1,1
+sgao_base.access_veille_dg,Veille IA - DG (lecture),sgao_base.model_sgao_veille,sgao_base.group_decisionnaire_strategique,1,0,0,0
+sgao_base.access_attachment_veilleur,Attachment - Veilleur (CRUD),base.model_ir_attachment,sgao_base.group_veilleur_opp,1,1,1,0
+sgao_base.access_attachment_dg,Attachment - DG,base.model_ir_attachment,sgao_base.group_decisionnaire_strategique,1,1,0,0
+sgao_base.access_attachment_responsable,Attachment - Responsable Pôle,base.model_ir_attachment,sgao_base.group_responsable_opp,1,0,0,0
+sgao_base.access_attachment_coordinateur,Attachment - Coordinateur,base.model_ir_attachment,sgao_base.group_coordinateur_etude,1,0,0,0
+sgao_base.access_attachment_evaluateur,Attachment - Évaluateur,base.model_ir_attachment,sgao_base.group_evaluateur_opp,1,1,1,0
+sgao_base.access_attachment_validateur,Attachment - Validateur Budget,base.model_ir_attachment,sgao_base.group_validateur_budgetaire,1,0,0,0
+sgao_base.access_attachment_cadre,Attachment - Cadre Admin (lecture),base.model_ir_attachment,sgao_base.group_cadre_administratif,1,0,0,0
+sgao_base.access_ev_interface_admin,Interface Évaluateur - Admin,sgao_base.model_sgao_evaluateur_interface,base.group_system,1,1,1,1
+sgao_base.access_ev_interface_dg,Interface Évaluateur - DG,sgao_base.model_sgao_evaluateur_interface,sgao_base.group_decisionnaire_strategique,1,0,0,0
+sgao_base.access_pole_dg,Pôle - DG,sgao_base.model_sgao_pole,sgao_base.group_decisionnaire_strategique,1,0,0,0
+sgao_base.access_pole_responsable,Pôle - Responsable,sgao_base.model_sgao_pole,sgao_base.group_responsable_opp,1,0,0,0
+sgao_base.access_pole_coordinateur,Pôle - Coordinateur,sgao_base.model_sgao_pole,sgao_base.group_coordinateur_etude,1,0,0,0
+sgao_base.access_pole_evaluateur,Pôle - Évaluateur,sgao_base.model_sgao_pole,sgao_base.group_evaluateur_opp,1,0,0,0
+sgao_base.access_division_dg,Division - DG,sgao_base.model_sgao_division,sgao_base.group_decisionnaire_strategique,1,0,0,0
+sgao_base.access_division_responsable,Division - Responsable,sgao_base.model_sgao_division,sgao_base.group_responsable_opp,1,0,0,0
+sgao_base.access_division_coordinateur,Division - Coordinateur,sgao_base.model_sgao_division,sgao_base.group_coordinateur_etude,1,0,0,0
+sgao_base.access_division_evaluateur,Division - Évaluateur,sgao_base.model_sgao_division,sgao_base.group_evaluateur_opp,1,0,0,0
+sgao_base.access_justification_all,Justification - Lecture,sgao_base.model_sgao_justification,sgao_base.group_veilleur_opp,1,1,1,0
+sgao_base.access_justification_create,Justification - Création acteurs,sgao_base.model_sgao_justification,sgao_base.group_evaluateur_opp,1,1,1,0
+sgao_base.access_justification_dg,Justification - DG,sgao_base.model_sgao_justification,sgao_base.group_decisionnaire_strategique,1,1,1,0
+sgao_base.access_justification_budget,Justification - Validateur budget,sgao_base.model_sgao_justification,sgao_base.group_validateur_budgetaire,1,1,1,0
+sgao_base.access_justification_ro,Justification - Responsable offre,sgao_base.model_sgao_justification,sgao_base.group_responsable_opp,1,1,1,0
+sgao_base.access_justification_wizard_all,Wizard justification - Tous acteurs,sgao_base.model_sgao_justification_wizard,sgao_base.group_veilleur_opp,1,1,1,1
+sgao_base.access_justification_wizard_line_all,Wizard justification ligne - Tous acteurs,sgao_base.model_sgao_justification_wizard_line,sgao_base.group_veilleur_opp,1,1,1,1
+sgao_base.access_justification_helper,Justification Helper,sgao_base.model_sgao_justification_helper,sgao_base.group_veilleur_opp,1,0,0,0
+sgao_base.access_justification_helper_ds,Justification Helper DS,sgao_base.model_sgao_justification_helper,sgao_base.group_decisionnaire_strategique,1,0,0,0
+sgao_base.access_justification_helper_ev,Justification Helper EV,sgao_base.model_sgao_justification_helper,sgao_base.group_evaluateur_opp,1,0,0,0
+sgao_base.access_justification_helper_vb,Justification Helper VB,sgao_base.model_sgao_justification_helper,sgao_base.group_validateur_budgetaire,1,0,0,0
+sgao_base.access_justification_helper_ro,Justification Helper RO,sgao_base.model_sgao_justification_helper,sgao_base.group_responsable_opp,1,0,0,0

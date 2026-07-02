@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo><data>
+
+  <!-- Actions wizard — chargées avant les vues qui les référencent -->
+
+  <record id="action_wiz_valider_etude_dg" model="ir.actions.act_window">
+      <field name="name">Valider pour étude et affecter au pôle</field>
+      <field name="res_model">sgao.valider.etude.wizard</field>
+      <field name="view_mode">form</field>
+      <field name="target">new</field>
+      <field name="binding_model_id" ref="sgao_base.model_sgao_opportunite"/>
+      <field name="binding_view_types">form</field>
+      <field name="context">{'active_id': active_id}</field>
+    </record>
+
+  <record id="action_wiz_affecter_div_rp" model="ir.actions.act_window">
+      <field name="name">Affecter aux divisions</field>
+      <field name="res_model">sgao.affecter.division.wizard</field>
+      <field name="view_mode">form</field>
+      <field name="target">new</field>
+      <field name="binding_model_id" ref="sgao_base.model_sgao_opportunite"/>
+      <field name="binding_view_types">form</field>
+    </record>
+
+  <record id="action_wiz_modifier_dec_rp" model="ir.actions.act_window">
+      <field name="name">Modifier la décision de soumission</field>
+      <field name="res_model">sgao.modifier.decision.wizard</field>
+      <field name="view_mode">form</field>
+      <field name="target">new</field>
+      <field name="binding_model_id" ref="sgao_base.model_sgao_opportunite"/>
+      <field name="binding_view_types">form</field>
+    </record>
+
+  <record id="action_wiz_affecter_eval_cd" model="ir.actions.act_window">
+      <field name="name">Affecter un évaluateur</field>
+      <field name="res_model">sgao.affecter.evaluateur.wizard</field>
+      <field name="view_mode">form</field>
+      <field name="target">new</field>
+      <field name="binding_model_id" ref="sgao_base.model_sgao_opportunite"/>
+      <field name="binding_view_types">form</field>
+    </record>
+
+  <record id="action_wiz_valider_budget" model="ir.actions.act_window">
+      <field name="name">Émettre avis budgétaire</field>
+      <field name="res_model">sgao.valider.budget.wizard</field>
+      <field name="view_mode">form</field>
+      <field name="target">new</field>
+      <field name="binding_model_id" ref="sgao_base.model_sgao_opportunite"/>
+      <field name="binding_view_types">form</field>
+    </record>
+
+</data></odoo>

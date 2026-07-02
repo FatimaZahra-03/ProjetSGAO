@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SGAO — Catégorie module (Odoo 19 : res.groups.privilege)
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="sgao_privilege" model="res.groups.privilege">
+      <field name="name">SGAO — Gestion des Appels d'Offres</field>
+      <field name="sequence">10</field>
+    </record>
+
+    <!-- GROUPE 1 — Veilleur Opportunité (DAF) -->
+    <record id="group_veilleur_opp" model="res.groups">
+      <field name="name">Veilleur Opportunité (DAF)</field>
+      <field name="privilege_id" ref="sgao_privilege"/>
+    </record>
+
+    <!-- GROUPE 2 — Décisionnaire Stratégique (DG) -->
+    <!--
+        [FIX] Suppression de implied_ids vers group_veilleur_opp.
+        Selon la matrice des habilitations, le DG n'a PAS le droit
+        « Enregistrer Opportunité ». L'héritage automatique lui conférait
+        à tort les droits du Veilleur (création d'opportunités).
+        Les droits du DG sont désormais définis exclusivement via ses
+        propres record rules et les actions de workflow qui lui sont réservées.
+    -->
+    <record id="group_decisionnaire_strategique" model="res.groups">
+      <field name="name">Décisionnaire Stratégique (DG)</field>
+      <field name="privilege_id" ref="sgao_privilege"/>
+    </record>
+
+    <!-- GROUPE 3 — Responsable Opportunité (Directeur Pôle) -->
+    <record id="group_responsable_opp" model="res.groups">
+      <field name="name">Responsable Opportunité (Directeur Pôle)</field>
+      <field name="privilege_id" ref="sgao_privilege"/>
+    </record>
+
+    <!-- GROUPE 4 — Coordinateur Étude (Chef de Division) -->
+    <record id="group_coordinateur_etude" model="res.groups">
+      <field name="name">Coordinateur Étude Opportunité (Chef Division)</field>
+      <field name="privilege_id" ref="sgao_privilege"/>
+    </record>
+
+    <!-- GROUPE 5 — Évaluateur Opportunité (Ingénieur) -->
+    <record id="group_evaluateur_opp" model="res.groups">
+      <field name="name">Évaluateur Opportunité (Ingénieur)</field>
+      <field name="privilege_id" ref="sgao_privilege"/>
+    </record>
+
+    <!-- GROUPE 6 — Validateur Budgétaire (DG / DTS) -->
+    <record id="group_validateur_budgetaire" model="res.groups">
+      <field name="name">Validateur Budgétaire (DG/DTS)</field>
+      <field name="privilege_id" ref="sgao_privilege"/>
+    </record>
+
+    <!-- GROUPE 7 — Cadre Administratif -->
+    <record id="group_cadre_administratif" model="res.groups">
+      <field name="name">Cadre Administratif (CA)</field>
+      <field name="privilege_id" ref="sgao_privilege"/>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         Admin — TOUS les groupes SGAO assignés pour les tests
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="base.user_admin" model="res.users">
+      <field name="group_ids" eval="[
+        (4, ref('group_veilleur_opp')),
+        (4, ref('group_decisionnaire_strategique')),
+        (4, ref('group_responsable_opp')),
+        (4, ref('group_coordinateur_etude')),
+        (4, ref('group_evaluateur_opp')),
+        (4, ref('group_validateur_budgetaire')),
+        (4, ref('group_cadre_administratif'))
+      ]"/>
+    </record>
+
+
+    <!-- ═══════════════════════════════════════════════════════════
+         Masquer les apps Odoo natives pour les utilisateurs SGAO
+         Seule l'app SGAO doit être visible.
+    ═══════════════════════════════════════════════════════════ -->
+
+    <!-- Groupe SGAO global : tout utilisateur SGAO -->
+    <record id="group_sgao_user" model="res.groups">
+      <field name="name">Utilisateur SGAO</field>
+      <field name="privilege_id" ref="sgao_privilege"/>
+      <field name="implied_ids" eval="[
+        (4, ref('base.group_user'))
+      ]"/>
+    </record>
+
+    <!-- Chaque groupe SGAO implique group_sgao_user -->
+    <record id="group_veilleur_opp" model="res.groups">
+      <field name="name">Veilleur Opportunité (DAF)</field>
+      <field name="privilege_id" ref="sgao_privilege"/>
+      <field name="implied_ids" eval="[(4, ref('group_sgao_user'))]"/>
+    </record>
+    <record id="group_decisionnaire_strategique" model="res.groups">
+      <field name="name">Décisionnaire Stratégique (DG)</field>
+      <field name="privilege_id" ref="sgao_privilege"/>
+      <field name="implied_ids" eval="[(4, ref('group_sgao_user'))]"/>
+    </record>
+    <record id="group_responsable_opp" model="res.groups">
+      <field name="name">Responsable Opportunité (Directeur Pôle)</field>
+      <field name="privilege_id" ref="sgao_privilege"/>
+      <field name="implied_ids" eval="[(4, ref('group_sgao_user'))]"/>
+    </record>
+    <record id="group_coordinateur_etude" model="res.groups">
+      <field name="name">Coordinateur Étude Opportunité (Chef Division)</field>
+      <field name="privilege_id" ref="sgao_privilege"/>
+      <field name="implied_ids" eval="[(4, ref('group_sgao_user'))]"/>
+    </record>
+    <record id="group_evaluateur_opp" model="res.groups">
+      <field name="name">Évaluateur Opportunité (Ingénieur)</field>
+      <field name="privilege_id" ref="sgao_privilege"/>
+      <field name="implied_ids" eval="[(4, ref('group_sgao_user'))]"/>
+    </record>
+    <record id="group_validateur_budgetaire" model="res.groups">
+      <field name="name">Validateur Budgétaire (DG/DTS)</field>
+      <field name="privilege_id" ref="sgao_privilege"/>
+      <field name="implied_ids" eval="[(4, ref('group_sgao_user'))]"/>
+    </record>
+
+  </data>
+</odoo>

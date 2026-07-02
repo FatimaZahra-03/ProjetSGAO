@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data>
+
+    <!-- ══════════════════════════════════════════════════════════
+         VUE FORM — sgao.pole
+         Champs utilisés : name, code, sequence, active,
+         responsable_id, nb_divisions, nb_opportunites, division_ids
+         Tous ces champs existent dans models/pole.py.
+         Aucun champ Many2one généré dynamiquement (groupe_dedie_id,
+         action_owl_id, menu_id) — ceux-ci sont dans ir.config_parameter.
+    ══════════════════════════════════════════════════════════════ -->
+    <record id="view_sgao_pole_form" model="ir.ui.view">
+      <field name="name">sgao.pole.form</field>
+      <field name="model">sgao.pole</field>
+      <field name="priority">10</field>
+      <field name="arch" type="xml">
+        <form string="Pole CID">
+
+          <div class="alert alert-info mb-0" role="alert">
+            A la creation de ce pole, le systeme genere automatiquement
+            un groupe Odoo dedie, une action OWL et un menu dedie
+            sous "Responsable Opportunite" et "Coordinateur Etude".
+            Le Directeur de pole et les Chefs de division recoivent ces acces immediatement.
+          </div>
+
+          <sheet>
+            <div class="oe_button_box" name="button_box">
+              <button name="action_synchroniser_interfaces"
+                      type="object"
+                      class="oe_stat_button"
+                      icon="fa-refresh"
+                      string="Synchro interfaces"
+                      help="Recree groupe, menu et action OWL manquants pour ce pole et ses divisions."
+                      groups="base.group_system"/>
+              <button class="oe_stat_button"
+                      icon="fa-sitemap"
+                      invisible="not id">
+                <field name="nb_divisions"
+                       widget="statinfo"
+                       string="Divisions"/>
+              </button>
+              <button class="oe_stat_button"
+                      icon="fa-file-text-o"
+                      invisible="not id">
+                <field name="nb_opportunites"
+                       widget="statinfo"
+                       string="Opportunites"/>
+              </button>
+            </div>
+
+            <div class="oe_title">
+              <h1>
+                <field name="name" placeholder="Nom du pole..."/>
+              </h1>
+            </div>
+
+            <group>
+              <group string="Identite">
+                <field name="code"/>
+                <field name="sequence"/>
+                <field name="active"/>
+              </group>
+              <group string="Directeur de pole">
+                <field name="responsable_id"
+                       options="{'no_create': True}"
+                       help="Ce directeur recevra le groupe dedie et l acces au menu SGAO de ce pole."/>
+              </group>
+            </group>
+
+            <notebook>
+              <page string="Divisions" name="divisions">
+                <div class="alert alert-info" role="alert">
+                  Le Chef de division renseigne ici recoit automatiquement
+                  le groupe Coordinateur Etude et son menu dedie.
+                </div>
+                <field name="division_ids">
+                  <list editable="bottom">
+                    <field name="sequence" widget="handle"/>
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="chef_division_id"
+                           options="{'no_create': True}"/>
+                    <field name="nb_collaborateurs" readonly="1"/>
+                    <field name="active"/>
+                  </list>
+                </field>
+              </page>
+            </notebook>
+
+          </sheet>
+
+          <chatter/>
+
+        </form>
+      </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════
+         VUE LIST — sgao.pole
+    ══════════════════════════════════════════════════════════════ -->
+    <record id="view_sgao_pole_list" model="ir.ui.view">
+      <field name="name">sgao.pole.list</field>
+      <field name="model">sgao.pole</field>
+      <field name="priority">10</field>
+      <field name="arch" type="xml">
+        <list string="Poles CID" decoration-muted="not active">
+          <field name="sequence" widget="handle"/>
+          <field name="code"/>
+          <field name="name"/>
+          <field name="responsable_id"/>
+          <field name="nb_divisions"/>
+          <field name="nb_opportunites"/>
+          <field name="active" column_invisible="1"/>
+        </list>
+      </field>
+    </record>
+
+  </data>
+</odoo>

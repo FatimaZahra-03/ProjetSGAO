@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo><data>
+
+  <record id="view_opp_list_dg" model="ir.ui.view">
+    <field name="name">sgao.opportunite.list.dg</field>
+    <field name="model">sgao.opportunite</field>
+    <field name="priority">10</field>
+    <field name="arch" type="xml">
+      <list string="Opportunités"
+            decoration-warning="urgence == 'proche'"
+            decoration-danger="urgence in ('urgent','depasse')"
+            decoration-success="statut == 'validee'"
+            decoration-muted="statut in ('rejete','non_selectionne','rejete_budget')">
+        <field name="reference"/>
+        <field name="objet"/>
+        <field name="client_id"/>
+        <field name="source"/>
+        <field name="date_remise"/>
+        <field name="jours_restants" string="Jours restants"/>
+        <field name="budget_estime" string="Budget (MAD)"/>
+        <field name="besoin_validation_budget" widget="boolean" string="≥5M"/>
+        <field name="pole_id"/>
+        <field name="statut" widget="badge"
+               decoration-info="statut in ('initialise','selectionne_etude')"
+               decoration-warning="statut in ('affecte_ro','affecte_cd','affecte_evaluateur','a_valider','a_valider_budget')"
+               decoration-success="statut == 'validee'"
+               decoration-danger="statut in ('rejete','rejete_budget','non_selectionne')"/>
+        <field name="urgence" column_invisible="1"/>
+      </list>
+    </field>
+  </record>
+
+</data></odoo>

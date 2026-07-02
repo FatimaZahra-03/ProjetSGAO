@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data>
+
+    <record id="action_sgao_poles" model="ir.actions.act_window">
+      <field name="name">Pôles CID</field>
+      <field name="res_model">sgao.pole</field>
+      <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_sgao_collaborateurs" model="ir.actions.act_window">
+      <field name="name">Collaborateurs CID</field>
+      <field name="res_model">res.users</field>
+      <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Menu racine SGAO -->
+    <menuitem
+      id="menu_sgao_root"
+      name="SGAO"
+      sequence="10"
+      web_icon="sgao_frontend,static/description/icon.png"
+    />
+
+    <!-- Veilleur Opportunite -->
+    <menuitem
+      id="menu_sgao_veilleur_opp"
+      name="Veille &amp; Opportunités"
+      parent="menu_sgao_root"
+      sequence="15"
+      action="action_sgao_veilleur_opp_view"
+      groups="sgao_base.group_veilleur_opp"
+    />
+
+    <!-- Decisionnaire Strategique -->
+    <menuitem
+      id="menu_sgao_decisionnaire"
+      name="Pilotage Stratégique"
+      parent="menu_sgao_root"
+      sequence="16"
+      action="action_sgao_decisionnaire_view"
+      groups="sgao_base.group_decisionnaire_strategique"
+    />
+
+    <!--
+      Responsable Opportunite — CONTENEUR SANS ACTION
+      Ses enfants sont les menus dedies par pole crees dynamiquement
+      dans pole.py (_creer_menu). Chaque directeur ne voit que
+      le sous-menu de son pole.
+    -->
+    <menuitem
+      id="menu_sgao_responsable"
+      name="Mon Pôle"
+      parent="menu_sgao_root"
+      sequence="17"
+      groups="sgao_base.group_responsable_opp"
+    />
+
+    <!-- Coordinateur Etude : conteneur sans action.
+         Enfants = menus dedies par division (pole.py SgaoDivision._creer_menu_cd) -->
+    <menuitem
+      id="menu_sgao_coordinateur"
+      name="Ma Division"
+      parent="menu_sgao_root"
+      sequence="18"
+      groups="sgao_base.group_coordinateur_etude"
+    />
+
+    <!-- Evaluateur Opportunite -->
+    <menuitem
+      id="menu_sgao_evaluateur"
+      name="Mes Évaluations"
+      parent="menu_sgao_root"
+      sequence="19"
+      action="action_sgao_evaluateur_view"
+      groups="sgao_base.group_evaluateur_opp"
+    />
+
+    <!-- Validateur Budgetaire -->
+    <menuitem
+      id="menu_sgao_validateur_budget"
+      name="Validation Budget"
+      parent="menu_sgao_root"
+      sequence="20"
+      action="action_sgao_validateur_view"
+      groups="sgao_base.group_validateur_budgetaire"
+    />
+
+    <!-- Cadre Administratif (Commenté suite à la suppression de l'acteur) -->
+    <!--
+    <menuitem
+      id="menu_sgao_cadre_admin"
+      name="Cadre Administratif"
+      parent="menu_sgao_root"
+      sequence="21"
+      action="action_sgao_cadre_admin_view"
+      groups="sgao_base.group_cadre_administratif"
+    />
+    -->
+
+    <!-- Configuration -->
+    <menuitem
+      id="menu_sgao_config"
+      name="Configuration"
+      parent="menu_sgao_root"
+      sequence="100"
+      groups="base.group_system"
+    />
+
+    <menuitem
+      id="menu_sgao_poles"
+      name="Poles et Divisions"
+      parent="menu_sgao_config"
+      sequence="10"
+      action="action_sgao_poles"
+    />
+
+    <menuitem
+      id="menu_sgao_collaborateurs"
+      name="Collaborateurs CID"
+      parent="menu_sgao_config"
+      sequence="20"
+      action="action_sgao_collaborateurs"
+    />
+
+  </data>
+</odoo>

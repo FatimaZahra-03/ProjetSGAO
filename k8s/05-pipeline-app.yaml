@@ -1,0 +1,93 @@
+# ─── Deployment Pipeline externe ─────────────────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scrape-api
+  namespace: sgao
+  labels:
+    app.kubernetes.io/name: pipeline
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: scrape-api
+  template:
+    metadata:
+      labels:
+        app: scrape-api
+        app.kubernetes.io/name: pipeline
+    spec:
+      containers:
+        - name: scrape-api
+          image: votre-registry/sgao-pipeline:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 7842
+          env:
+            - name: GROQ_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: sgao-secrets
+                  key: GROQ_API_KEY
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: sgao-secrets
+                  key: OPENAI_API_KEY
+            # Chromium : utiliser la version Linux du conteneur
+            - name: SELENIUM_BROWSER
+              value: "chrome"
+            - name: CHROMIUM_PATH
+              value: "/usr/bin/chromium"
+            - name: CHROMEDRIVER_PATH
+              value: "/usr/bin/chromedriver"
+          volumeMounts:
+            - name: pipeline-data
+              mountPath: /app/csv_files
+            # Mémoire partagée nécessaire pour Chromium headless
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "500m"
+            limits:
+              memory: "4Gi"
+              cpu: "2000m"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 7842
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 5
+          securityContext:
+            # Chromium headless nécessite certaines permissions
+            capabilities:
+              add:
+                - SYS_ADMIN   # nécessaire pour sandbox Chromium
+      # Mémoire partagée étendue pour Chromium
+      volumes:
+        - name: pipeline-data
+          persistentVolumeClaim:
+            claimName: pipeline-data-pvc
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: "2Gi"
+
+---
+# ─── Service Pipeline ─────────────────────────────────────────────────────────
+apiVersion: v1
+kind: Service
+metadata:
+  name: scrape-api
+  namespace: sgao
+  labels:
+    app.kubernetes.io/name: pipeline
+spec:
+  selector:
+    app: scrape-api
+  ports:
+    - port: 7842
+      targetPort: 7842

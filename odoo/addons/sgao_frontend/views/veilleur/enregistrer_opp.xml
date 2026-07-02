@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo><data>
+  <!-- L'enregistrement d'opportunité est géré par le composant OWL SgaoVeilleurOpp (écran Form 5 étapes) -->
+  <!-- Ce fichier est conservé pour la cohérence du manifest -->
+</data></odoo>

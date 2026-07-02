@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="1">
+
+    <record id="provider_keycloak_sgao" model="auth.oauth.provider">
+      <field name="name">Keycloak SGAO - CID</field>
+      <field name="client_id">sgao-odoo</field>
+      <field name="client_secret">CHANGE_ME_CLIENT_SECRET</field>
+
+      <!-- Flux Authorization Code — plus sécurisé que Implicit -->
+      <field name="flow">id_token_code</field>
+
+      <!-- auth_endpoint : appelé par le NAVIGATEUR → localhost -->
+      <field name="auth_endpoint">http://localhost:8080/realms/sgao/protocol/openid-connect/auth</field>
+
+      <!-- token_endpoint : appelé par le SERVEUR Odoo → keycloak interne -->
+      <field name="token_endpoint">http://keycloak:8080/realms/sgao/protocol/openid-connect/token</field>
+
+      <!-- validation_endpoint + data_endpoint : UserInfo, côté serveur -->
+      <field name="validation_endpoint">http://keycloak:8080/realms/sgao/protocol/openid-connect/userinfo</field>
+      <field name="data_endpoint">http://keycloak:8080/realms/sgao/protocol/openid-connect/userinfo</field>
+
+      <!-- jwks_uri : vérification signature JWT, côté serveur -->
+      <field name="jwks_uri">http://keycloak:8080/realms/sgao/protocol/openid-connect/certs</field>
+
+      <!-- Scopes OIDC -->
+      <field name="scope">openid email profile roles</field>
+
+      <!-- Mapping claims JWT → champs Odoo -->
+      <field name="token_map">sub:sub email:email name:name roles:roles given_name:given_name family_name:family_name</field>
+
+      <field name="enabled" eval="True"/>
+      <field name="css_class">btn-keycloak</field>
+      <field name="body">Se connecter avec Keycloak (CID)</field>
+      <field name="sequence">1</field>
+    </record>
+
+  </data>
+</odoo>

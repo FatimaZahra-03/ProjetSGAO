@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo><data>
+
+  <!--
+    NOTE : La liste et le formulaire de validation budgétaire sont désormais
+    gérés par l'interface OWL SgaoValidateur (action_sgao_validateur_view).
+    Ce fichier conserve uniquement la vue list Odoo standard utilisée comme
+    fallback (accessible depuis d'autres rôles via les actions wizard).
+  -->
+
+  <!-- Vue list validateur budget (fallback Odoo standard) -->
+  <record id="view_opp_list_validateur" model="ir.ui.view">
+    <field name="name">sgao.opportunite.list.validateur</field>
+    <field name="model">sgao.opportunite</field>
+    <field name="arch" type="xml">
+      <list string="File d'attente — Validation budgétaire"
+            decoration-danger="urgence in ('urgent','depasse')"
+            decoration-warning="urgence == 'proche'">
+        <field name="reference"/>
+        <field name="objet"/>
+        <field name="client_id"/>
+        <field name="budget_estime" string="Budget (MAD)"/>
+        <field name="caution_provisoire" string="Caution (MAD)"/>
+        <field name="financement"/>
+        <field name="pole_id"/>
+        <field name="evaluateur_id"/>
+        <field name="date_remise"/>
+        <field name="jours_restants"/>
+        <field name="statut" widget="badge"
+               decoration-warning="statut == 'a_valider_budget'"/>
+        <field name="urgence" column_invisible="1"/>
+      </list>
+    </field>
+  </record>
+
+  <!-- Action fallback (fenêtre Odoo standard) -->
+  <record id="action_file_attente_budget" model="ir.actions.act_window">
+    <field name="name">File d'attente — Validation budgétaire</field>
+    <field name="res_model">sgao.opportunite</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('active','=',True),('statut','=','a_valider_budget'),('besoin_validation_budget','=',True)]</field>
+    <field name="view_ids" eval="[(5,0,0),(0,0,{'view_mode':'list','view_id':ref('view_opp_list_validateur')})]"/>
+  </record>
+
+</data></odoo>

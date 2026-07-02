@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo><data>
+
+  <!-- Action opportunités créées par le veilleur -->
+  <record id="action_opp_veilleur" model="ir.actions.act_window">
+    <field name="name">Mes Opportunités enregistrées</field>
+    <field name="res_model">sgao.opportunite</field>
+    <field name="view_mode">list,form,kanban</field>
+    <field name="domain">[('active','=',True),('statut','=','nouveau'),('create_uid','=',uid)]</field>
+    <field name="context">{'search_default_group_statut': 1}</field>
+  </record>
+
+  <!-- Vue list filtrée veilleur -->
+  <record id="view_opp_list_veilleur" model="ir.ui.view">
+    <field name="name">sgao.opportunite.list.veilleur</field>
+    <field name="model">sgao.opportunite</field>
+    <field name="priority">20</field>
+    <field name="arch" type="xml">
+      <list string="Mes opportunités"
+            decoration-danger="urgence in ('urgent','depasse')"
+            decoration-warning="urgence == 'proche'">
+        <field name="reference"/>
+        <field name="objet"/>
+        <field name="client_id"/>
+        <field name="source"/>
+        <field name="type_ao"/>
+        <field name="date_remise"/>
+        <field name="jours_restants"/>
+        <field name="has_rc"  widget="boolean" string="RC"/>
+        <field name="has_cps" widget="boolean" string="CPS"/>
+        <field name="statut" widget="badge"
+               decoration-info="statut == 'initialise'"
+               decoration-warning="statut in ('selectionne_etude','affecte_ro','affecte_cd','affecte_evaluateur')"
+               decoration-success="statut == 'validee'"
+               decoration-danger="statut in ('rejete','rejete_budget','non_selectionne')"/>
+        <field name="urgence" column_invisible="1"/>
+      </list>
+    </field>
+  </record>
+
+</data></odoo>

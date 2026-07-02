@@ -1,0 +1,451 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SGAO — Cadre Administratif — Templates QWeb OWL
+     2 écrans : Liste dossiers · Détail + Actions
+═══════════════════════════════════════════════════════════════ -->
+
+
+<!-- ─────────────────────────────────────────────────────────────
+     COMPOSANT RACINE — SgaoCadreAdmin (router)
+───────────────────────────────────────────────────────────────── -->
+<t t-name="sgao_frontend.SgaoCadreAdmin">
+  <div class="sgao-app">
+
+    <!-- ══ SIDEBAR ══════════════════════════════════════════════ -->
+    <aside class="sgao-sidebar">
+      <div class="sgao-sb-logo">
+        <div class="sgao-sb-logo-box">
+          <div class="sgao-sb-logo-icon">CA</div>
+          <div>
+            <div class="sgao-sb-logo-name">SGAO</div>
+            <div class="sgao-sb-logo-sub">CID · Cadre Administratif</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sgao-sb-nav">
+        <div class="sgao-sb-section">Principal</div>
+
+        <div role="menuitem" tabindex="0" t-attf-class="sgao-sb-item #{ state.ecran === 'liste' ? 'active' : '' }"
+             t-on-click="() => this.navigate('liste')">
+          <span class="sgao-sb-icon">🏠</span>
+          <span>Tableau de bord</span>
+        </div>
+
+        <div class="sgao-sb-section">Workflow Dossiers</div>
+
+        <div role="menuitem" tabindex="0" t-attf-class="sgao-sb-item #{ state.ecran === 'liste' ? 'active' : '' }"
+             t-on-click="() => this.navigate('liste')">
+          <span class="sgao-sb-icon">📁</span>
+          <span>Dossiers à traiter</span>
+        </div>
+      </nav>
+
+      <div class="sgao-sb-footer">
+        <div class="sgao-sb-profile">
+          <div class="sgao-sb-avatar" style="background:#1A5472">CA</div>
+          <div>
+            <div class="sgao-sb-pname"><t t-esc="state.userName"/></div>
+            <div class="sgao-sb-prole">Gestion soumissions</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ══ CONTENU PRINCIPAL ════════════════════════════════════ -->
+    <main class="sgao-main">
+      <CaEcranListe
+          t-if="state.ecran === 'liste'"
+          onOpenDetail.bind="openDetail"/>
+
+      <CaEcranDetail
+          t-elif="state.ecran === 'detail' and state.selectedOppId"
+          oppId="state.selectedOppId"
+          onBack.bind="backToListe"/>
+    </main>
+
+  </div>
+</t>
+
+
+<!-- ─────────────────────────────────────────────────────────────
+     ÉCRAN 1 — Liste des dossiers à traiter
+───────────────────────────────────────────────────────────────── -->
+<t t-name="sgao_frontend.CaEcranListe">
+  <div class="sgao-main">
+
+    <!-- Topbar -->
+    <div class="sgao-topbar">
+      <div>
+        <div class="sgao-tb-sub">SGAO · CID — Cadre Administratif</div>
+        <div class="sgao-tb-title">Dossiers à traiter</div>
+      </div>
+      <div class="sgao-tb-right">
+        <input class="sgao-ctrl" type="text"
+               placeholder="Rechercher par référence, client, code affaire…"
+               style="width:280px;padding:6px 10px;font-size:12px"
+               t-on-input="setSearch"/>
+      </div>
+    </div>
+
+    <div class="sgao-content">
+
+      <!-- KPI Row -->
+      <t t-if="state.loading">
+        <div class="sgao-skeleton-row"><div class="sgao-skeleton sgao-sk-title"></div><div class="sgao-skeleton sgao-sk-badge"></div></div><div class="sgao-skeleton-row"><div class="sgao-skeleton sgao-sk-title" style="width:75%"></div><div class="sgao-skeleton sgao-sk-badge"></div></div><div class="sgao-skeleton-row"><div class="sgao-skeleton sgao-sk-title" style="width:60%"></div><div class="sgao-skeleton sgao-sk-badge"></div></div>
+      </t>
+      <t t-else="">
+
+        <div class="sgao-kpi-row" style="grid-template-columns:repeat(3,1fr)">
+          <div class="sgao-kpi">
+            <div class="sgao-kpi-lbl">Validées</div>
+            <div class="sgao-kpi-val" style="color:#16a34a"><t t-esc="state.kpi.validees"/></div>
+            <div class="sgao-kpi-sub">À prendre en charge</div>
+            <div class="sgao-kpi-stripe" style="background:#16a34a"/>
+          </div>
+          <div class="sgao-kpi">
+            <div class="sgao-kpi-lbl">En préparation</div>
+            <div class="sgao-kpi-val" style="color:#C4620C"><t t-esc="state.kpi.enPreparation"/></div>
+            <div class="sgao-kpi-sub">Dossier en cours</div>
+            <div class="sgao-kpi-stripe" style="background:#C4620C"/>
+          </div>
+          <div class="sgao-kpi">
+            <div class="sgao-kpi-lbl">Soumises</div>
+            <div class="sgao-kpi-val" style="color:#0F3D56"><t t-esc="state.kpi.soumises"/></div>
+            <div class="sgao-kpi-sub">Dossiers déposés</div>
+            <div class="sgao-kpi-stripe" style="background:#0F3D56"/>
+          </div>
+        </div>
+
+        <!-- Filtres statut -->
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+          <button t-attf-class="sgao-btn sgao-btn-sm #{ state.filtreStatut === '' ? 'sgao-btn-primary' : 'sgao-btn-outline' }"
+                  t-on-click="() => setFiltre('')">Tous</button>
+          <button t-attf-class="sgao-btn sgao-btn-sm #{ state.filtreStatut === 'validee' ? 'sgao-btn-primary' : 'sgao-btn-outline' }"
+                  t-on-click="() => setFiltre('validee')">✅ Validées</button>
+          <button t-attf-class="sgao-btn sgao-btn-sm #{ state.filtreStatut === 'en_preparation' ? 'sgao-btn-primary' : 'sgao-btn-outline' }"
+                  t-on-click="() => setFiltre('en_preparation')">📂 En préparation</button>
+          <button t-attf-class="sgao-btn sgao-btn-sm #{ state.filtreStatut === 'soumise' ? 'sgao-btn-primary' : 'sgao-btn-outline' }"
+                  t-on-click="() => setFiltre('soumise')">🏁 Soumises</button>
+        </div>
+
+        <!-- Liste -->
+        <div class="sgao-card" style="margin-bottom:0">
+
+          <t t-if="oppsFiltrees.length === 0">
+            <div style="padding:40px;text-align:center;color:#7A99AB">
+              <div style="font-size:32px;margin-bottom:10px">📭</div>
+              <div style="font-size:13px;font-weight:600;color:#3A5568">Aucun dossier à traiter</div>
+              <div style="font-size:11.5px;margin-top:4px">Tous les dossiers sont à jour.</div>
+            </div>
+          </t>
+          <t t-else="">
+
+            <!-- En-tête table -->
+            <div class="sgao-tbl-head"
+                 style="grid-template-columns:120px 130px 1fr 100px 90px 110px 110px 90px">
+              <div>Référence</div>
+              <div>Code Affaire</div>
+              <div>Objet / Client</div>
+              <div>Pôle</div>
+              <div>Budget</div>
+              <div>Date limite</div>
+              <div>Statut</div>
+              <div>Action</div>
+            </div>
+
+            <t t-foreach="oppsFiltrees" t-as="opp" t-key="opp.id">
+              <div role="row" tabindex="0" class="sgao-tbl-row"
+                   style="grid-template-columns:120px 130px 1fr 100px 90px 110px 110px 90px"
+                   t-on-click="() => this.ouvrirDetail(opp.id)">
+                <div>
+                  <span class="sgao-t-ref"><t t-esc="opp.code_affaire or opp.reference"/></span>
+                </div>
+                <div>
+                  <span style="font-size:11px;color:#7A99AB;font-family:monospace">
+                    <t t-esc="opp.code_affaire || '—'"/>
+                  </span>
+                </div>
+                <div>
+                  <div class="sgao-t-name"><t t-esc="opp.titre"/></div>
+                  <div class="sgao-t-sub"><t t-esc="opp.client"/></div>
+                </div>
+                <div style="font-size:11.5px;color:#3A5568"><t t-esc="opp.pole_name"/></div>
+                <div>
+                  <span class="sgao-pill sgao-pill-blue"><t t-esc="opp.budget_fmt"/></span>
+                </div>
+                <div>
+                  <span t-attf-class="sgao-dl #{opp.dl_cls}">
+                    <t t-esc="opp.date_remise_fmt"/>
+                  </span>
+                </div>
+                <div>
+                  <span t-attf-class="sgao-pill #{opp.statut_cls}">
+                    <t t-esc="opp.statut_label"/>
+                  </span>
+                </div>
+                <div t-on-click.stop="">
+                  <button class="sgao-btn sgao-btn-primary sgao-btn-xs"
+                          t-on-click="() => this.ouvrirDetail(opp.id)">
+                    Ouvrir →
+                  </button>
+                </div>
+              </div>
+            </t>
+
+            <div style="padding:10px 14px;background:#EEF3F7;border-top:1px solid #DDE8EE;font-size:11px;color:#7A99AB;text-align:center">
+              <t t-esc="oppsFiltrees.length"/> dossier(s) affiché(s)
+            </div>
+
+          </t>
+        </div>
+      </t>
+    </div>
+  </div>
+</t>
+
+
+<!-- ─────────────────────────────────────────────────────────────
+     ÉCRAN 2 — Détail dossier + Actions
+───────────────────────────────────────────────────────────────── -->
+<t t-name="sgao_frontend.CaEcranDetail">
+  <div class="sgao-main">
+
+    <!-- Topbar -->
+    <div class="sgao-topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="sgao-btn sgao-btn-outline sgao-btn-sm" t-on-click="retour">← Retour</button>
+        <div>
+          <div class="sgao-tb-sub">SGAO · CID — Cadre Administratif</div>
+          <div class="sgao-tb-title">
+            Dossier —
+            <t t-if="state.opp"><t t-esc="state.opp.reference"/></t>
+            <t t-else="">…</t>
+          </div>
+        </div>
+      </div>
+      <t t-if="state.opp">
+        <span t-attf-class="sgao-pill #{state.opp.statut_cls}" style="font-size:12px">
+          <t t-esc="state.opp.statut_label"/>
+        </span>
+      </t>
+    </div>
+
+    <div class="sgao-content">
+
+      <t t-if="state.loading">
+        <div style="padding:32px;text-align:center;color:#7A99AB;font-size:12px">
+          <div style="font-size:24px;margin-bottom:8px">⏳</div>
+          Chargement…
+        </div>
+      </t>
+
+      <t t-elif="state.opp">
+
+        <!-- Infos principales -->
+        <div class="sgao-card">
+          <div class="sgao-card-head">
+            <div class="sgao-card-icon">📋</div>
+            <div>
+              <div class="sgao-card-title"><t t-esc="state.opp.titre"/></div>
+              <div class="sgao-card-sub"><t t-esc="state.opp.client"/></div>
+            </div>
+          </div>
+
+          <!-- Grille infos -->
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid #DDE8EE">
+
+            <div style="padding:12px 16px;border-right:1px solid #DDE8EE;border-bottom:1px solid #DDE8EE">
+              <div style="font-size:10px;text-transform:uppercase;color:#7A99AB;font-weight:600;margin-bottom:4px">Référence</div>
+              <div style="font-size:13px;font-weight:700;color:#0F3D56"><t t-esc="state.opp.reference"/></div>
+            </div>
+
+            <div style="padding:12px 16px;border-right:1px solid #DDE8EE;border-bottom:1px solid #DDE8EE">
+              <div style="font-size:10px;text-transform:uppercase;color:#7A99AB;font-weight:600;margin-bottom:4px">Code Affaire</div>
+              <div style="font-size:12px;font-family:monospace;color:#3A5568"><t t-esc="state.opp.code_affaire || '—'"/></div>
+            </div>
+
+            <div style="padding:12px 16px;border-bottom:1px solid #DDE8EE">
+              <div style="font-size:10px;text-transform:uppercase;color:#7A99AB;font-weight:600;margin-bottom:4px">Pôle</div>
+              <div style="font-size:12px;color:#3A5568"><t t-esc="state.opp.pole_name"/></div>
+            </div>
+
+            <div style="padding:12px 16px;border-right:1px solid #DDE8EE;border-bottom:1px solid #DDE8EE">
+              <div style="font-size:10px;text-transform:uppercase;color:#7A99AB;font-weight:600;margin-bottom:4px">Responsable Offre</div>
+              <div style="font-size:12px;color:#3A5568"><t t-esc="state.opp.responsable_name"/></div>
+            </div>
+
+            <div style="padding:12px 16px;border-right:1px solid #DDE8EE;border-bottom:1px solid #DDE8EE">
+              <div style="font-size:10px;text-transform:uppercase;color:#7A99AB;font-weight:600;margin-bottom:4px">Évaluateur</div>
+              <div style="font-size:12px;color:#3A5568"><t t-esc="state.opp.evaluateur_name"/></div>
+            </div>
+
+            <div style="padding:12px 16px;border-bottom:1px solid #DDE8EE">
+              <div style="font-size:10px;text-transform:uppercase;color:#7A99AB;font-weight:600;margin-bottom:4px">Date limite de remise</div>
+              <div style="font-size:12px;color:#3A5568"><t t-esc="state.opp.date_remise_fmt"/></div>
+            </div>
+
+            <div style="padding:12px 16px;border-right:1px solid #DDE8EE">
+              <div style="font-size:10px;text-transform:uppercase;color:#7A99AB;font-weight:600;margin-bottom:4px">Budget estimé</div>
+              <div style="font-size:13px;font-weight:700;color:#0F3D56"><t t-esc="state.opp.budget_fmt"/></div>
+            </div>
+
+            <div style="padding:12px 16px;border-right:1px solid #DDE8EE">
+              <div style="font-size:10px;text-transform:uppercase;color:#7A99AB;font-weight:600;margin-bottom:4px">Caution provisoire</div>
+              <div style="font-size:12px;color:#3A5568"><t t-esc="state.opp.caution_fmt"/></div>
+            </div>
+
+            <div style="padding:12px 16px">
+              <div style="font-size:10px;text-transform:uppercase;color:#7A99AB;font-weight:600;margin-bottom:4px">Fiche signée CD</div>
+              <div style="font-size:12px">
+                <t t-if="state.opp.fiche_signee_cd">
+                  <span style="color:#16a34a;font-weight:600">✅ Oui</span>
+                  <span style="color:#7A99AB;font-size:10.5px;margin-left:4px">(<t t-esc="state.opp.fiche_signee_date || '—'"/>)</span>
+                </t>
+                <t t-else="">
+                  <span style="color:#7A99AB">⬜ Non</span>
+                </t>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Dossier DAO -->
+        <div class="sgao-card">
+          <div class="sgao-card-head">
+            <div class="sgao-card-icon">📎</div>
+            <div>
+              <div class="sgao-card-title">Dossier DAO</div>
+              <div class="sgao-card-sub">Documents d'appel d'offres</div>
+            </div>
+          </div>
+
+          <!-- RC -->
+          <div t-attf-style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid #DDE8EE;background:#{state.opp.has_rc ? '#F0FDF4' : '#fff'}">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:20px">📄</span>
+              <div>
+                <div style="font-size:12px;font-weight:600;color:#0F3D56">RC — Règlement de la Consultation</div>
+                <t t-if="state.opp.has_rc">
+                  <div style="font-size:10.5px;color:#16a34a;font-weight:600">✓ Disponible</div>
+                </t>
+                <t t-else="">
+                  <div style="font-size:10.5px;color:#7A99AB">Manquant</div>
+                </t>
+              </div>
+            </div>
+            <div t-if="state.opp.has_rc" style="display:flex;gap:6px">
+              <button class="sgao-btn sgao-btn-outline sgao-btn-xs"
+                      t-on-click="() => this.viewDocument(state.opp.dao_rc, state.opp.dao_rc_name)">👁 Voir</button>
+              <button class="sgao-btn sgao-btn-outline sgao-btn-xs"
+                      t-on-click="() => this.downloadDocument(state.opp.dao_rc, state.opp.dao_rc_name)">⬇ Télécharger</button>
+            </div>
+            <span t-else="" style="font-size:11px;color:#7A99AB;background:#EEF3F7;padding:3px 10px;border-radius:20px">Non disponible</span>
+          </div>
+
+          <!-- CPS -->
+          <div t-attf-style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid #DDE8EE;background:#{state.opp.has_cps ? '#F0FDF4' : '#fff'}">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:20px">📋</span>
+              <div>
+                <div style="font-size:12px;font-weight:600;color:#0F3D56">CPS — Cahier des Prescriptions Spéciales</div>
+                <t t-if="state.opp.has_cps">
+                  <div style="font-size:10.5px;color:#16a34a;font-weight:600">✓ Disponible</div>
+                </t>
+                <t t-else="">
+                  <div style="font-size:10.5px;color:#7A99AB">Manquant</div>
+                </t>
+              </div>
+            </div>
+            <div t-if="state.opp.has_cps" style="display:flex;gap:6px">
+              <button class="sgao-btn sgao-btn-outline sgao-btn-xs"
+                      t-on-click="() => this.viewDocument(state.opp.dao_cps, state.opp.dao_cps_name)">👁 Voir</button>
+              <button class="sgao-btn sgao-btn-outline sgao-btn-xs"
+                      t-on-click="() => this.downloadDocument(state.opp.dao_cps, state.opp.dao_cps_name)">⬇ Télécharger</button>
+            </div>
+            <span t-else="" style="font-size:11px;color:#7A99AB;background:#EEF3F7;padding:3px 10px;border-radius:20px">Non disponible</span>
+          </div>
+        </div>
+
+        <!-- Zone d'actions -->
+        <div class="sgao-card">
+          <div class="sgao-card-head">
+            <div class="sgao-card-icon">⚡</div>
+            <div>
+              <div class="sgao-card-title">Actions disponibles</div>
+              <div class="sgao-card-sub">Gérer l'avancement du dossier</div>
+            </div>
+          </div>
+
+          <div style="padding:20px 16px">
+
+            <!-- validee → passer en préparation -->
+            <t t-if="state.opp.statut === 'validee'">
+              <div style="display:flex;align-items:flex-start;gap:14px;padding:16px;background:#F0FDF4;border:1.5px solid #BBF7D0;border-radius:10px">
+                <span style="font-size:28px;flex-shrink:0">✅</span>
+                <div style="flex:1">
+                  <div style="font-size:13px;font-weight:700;color:#166534;margin-bottom:4px">Opportunité validée — Prête à traiter</div>
+                  <div style="font-size:12px;color:#3A5568;margin-bottom:14px;line-height:1.6">
+                    Cette opportunité a été validée GO par le circuit d'analyse. Prenez-la en charge pour démarrer la préparation du dossier de soumission.
+                  </div>
+                  <button class="sgao-btn sgao-btn-primary"
+                          t-att-disabled="state.actionLoading"
+                          t-on-click="passerEnPreparation">
+                    <t t-if="state.actionLoading">⏳ En cours…</t>
+                    <t t-else="">📂 Passer en préparation</t>
+                  </button>
+                </div>
+              </div>
+            </t>
+
+            <!-- en_preparation → marquer soumise -->
+            <t t-elif="state.opp.statut === 'en_preparation'">
+              <div style="display:flex;align-items:flex-start;gap:14px;padding:16px;background:#FFF4EB;border:1.5px solid #F7C08A;border-radius:10px">
+                <span style="font-size:28px;flex-shrink:0">📂</span>
+                <div style="flex:1">
+                  <div style="font-size:13px;font-weight:700;color:#C4620C;margin-bottom:4px">Dossier en cours de préparation</div>
+                  <div style="font-size:12px;color:#3A5568;margin-bottom:14px;line-height:1.6">
+                    Le dossier est en cours de montage. Une fois le dossier complet et déposé auprès du maître d'ouvrage, marquez-le comme soumis.
+                  </div>
+                  <button class="sgao-btn sgao-btn-primary"
+                          t-att-disabled="state.actionLoading"
+                          t-on-click="marquerSoumise">
+                    <t t-if="state.actionLoading">⏳ En cours…</t>
+                    <t t-else="">✅ Marquer comme soumis</t>
+                  </button>
+                </div>
+              </div>
+            </t>
+
+            <!-- soumise → lecture seule -->
+            <t t-elif="state.opp.statut === 'soumise'">
+              <div style="display:flex;align-items:flex-start;gap:14px;padding:16px;background:#EEF3F7;border:1.5px solid #DDE8EE;border-radius:10px">
+                <span style="font-size:28px;flex-shrink:0">🏁</span>
+                <div>
+                  <div style="font-size:13px;font-weight:700;color:#0F3D56;margin-bottom:4px">Dossier soumis</div>
+                  <div style="font-size:12px;color:#7A99AB;line-height:1.6">Ce dossier a été soumis au maître d'ouvrage. Aucune action supplémentaire n'est requise.</div>
+                </div>
+              </div>
+            </t>
+
+            <t t-else="">
+              <div style="padding:16px;background:#FEF3C7;border:1.5px solid #FDE68A;border-radius:10px">
+                <div style="font-size:12px;color:#92400E">
+                  ⚠️ Ce dossier n'est pas encore traitable par le Cadre Administratif
+                  (statut actuel : <strong><t t-esc="state.opp.statut_label"/></strong>).
+                </div>
+              </div>
+            </t>
+
+          </div>
+        </div>
+
+      </t>
+    </div>
+  </div>
+</t>
+
+</templates>

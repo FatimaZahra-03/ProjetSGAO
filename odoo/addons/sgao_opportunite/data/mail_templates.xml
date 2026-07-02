@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="1">
+
+    <!-- ═══════════════════════════════════════════════════════════
+         Template 1 — Notification au Responsable Opp (RG03)
+         Déclenché : DG affecte l'opportunité au pôle
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="mail_tpl_affectation_responsable" model="mail.template">
+      <field name="name">SGAO — Affectation Responsable Offre</field>
+      <field name="model_id" ref="sgao_base.model_sgao_opportunite"/>
+      <field name="subject">
+        [SGAO] Nouvelle opportunité affectée à votre pôle — {{ object.reference }}
+      </field>
+      <field name="email_to">{{ object.responsable_offre_id.email }}</field>
+      <field name="email_from">{{ user.email }}</field>
+      <field name="body_html"><![CDATA[
+<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+  <div style="background: #1e3a5f; padding: 20px; border-radius: 8px 8px 0 0;">
+    <h2 style="color: white; margin: 0;">CID — SGAO</h2>
+    <p style="color: #a8c4e0; margin: 4px 0 0;">Système de Gestion des Appels d'Offres</p>
+  </div>
+  <div style="background: #f8f9fa; padding: 24px; border: 1px solid #e0e0e0; border-top: none;">
+    <p>Bonjour <strong>{{ object.responsable_offre_id.name }}</strong>,</p>
+    <p>Une nouvelle opportunité d'appel d'offres vous a été affectée par la Direction Générale.</p>
+
+    <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold; width: 35%;">Référence</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">{{ object.reference }}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold;">Code Affaire</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">{{ object.code_affaire or '—' }}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold;">Objet</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">{{ object.objet }}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold;">Client</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">{{ object.client }}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold;">Date limite remise</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">
+          <strong style="color: #c0392b;">{{ object.date_remise }}</strong>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold;">Budget estimé</td>
+        <td style="padding: 8px;">
+          {{ "{:,.0f}".format(object.budget_estime) }} MAD
+          {% if object.besoin_validation_budget %}
+            <span style="background: #e74c3c; color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px;">
+              Validation budget requise
+            </span>
+          {% endif %}
+        </td>
+      </tr>
+    </table>
+
+    {% if object.instruction %}
+    <div style="background: #fff3cd; border-left: 4px solid #f59e0b; padding: 12px; margin: 16px 0;">
+      <strong>Instructions :</strong><br/>{{ object.instruction }}
+    </div>
+    {% endif %}
+
+    <p>Merci d'affecter cette opportunité aux divisions concernées au plus tôt.</p>
+    <a href="/odoo/sgao/opportunite/{{ object.id }}"
+       style="background: #1e3a5f; color: white; padding: 10px 20px;
+              border-radius: 4px; text-decoration: none; display: inline-block; margin-top: 8px;">
+      Voir l'opportunité dans SGAO
+    </a>
+  </div>
+</div>
+      ]]></field>
+      <field name="auto_delete" eval="False"/>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         Template 2 — Notification au Coordinateur Opp (RG04)
+         Déclenché : Responsable Opp affecte à une division
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="mail_tpl_affectation_coordinateur" model="mail.template">
+      <field name="name">SGAO — Affectation Coordinateur Division</field>
+      <field name="model_id" ref="sgao_base.model_sgao_opportunite"/>
+      <field name="subject">
+        [SGAO] Opportunité à coordonner — {{ object.reference }}
+      </field>
+      <field name="email_to">{{ object.coordinateur_id.email }}</field>
+      <field name="email_from">{{ user.email }}</field>
+      <field name="body_html"><![CDATA[
+<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+  <div style="background: #1e3a5f; padding: 20px; border-radius: 8px 8px 0 0;">
+    <h2 style="color: white; margin: 0;">CID — SGAO</h2>
+  </div>
+  <div style="background: #f8f9fa; padding: 24px; border: 1px solid #e0e0e0; border-top: none;">
+    <p>Bonjour <strong>{{ object.coordinateur_id.name }}</strong>,</p>
+    <p>Une opportunité a été affectée à votre division pour étude de faisabilité.</p>
+    <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold; width: 35%;">Référence</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">{{ object.reference }}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold;">Objet</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">{{ object.objet }}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold;">Pôle</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">{{ object.pole_id.name or '—' }}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold;">Date limite remise</td>
+        <td style="padding: 8px; color: #c0392b; font-weight: bold;">{{ object.date_remise }}</td>
+      </tr>
+    </table>
+    <p>Merci d'affecter cette opportunité à un ingénieur évaluateur.</p>
+    <a href="/odoo/sgao/opportunite/{{ object.id }}"
+       style="background: #1e3a5f; color: white; padding: 10px 20px;
+              border-radius: 4px; text-decoration: none; display: inline-block;">
+      Voir dans SGAO
+    </a>
+  </div>
+</div>
+      ]]></field>
+      <field name="auto_delete" eval="False"/>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         Template 3 — Notification à l'Évaluateur (RG04/RG05)
+         Déclenché : affectation à l'ingénieur évaluateur
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="mail_tpl_affectation_evaluateur" model="mail.template">
+      <field name="name">SGAO — Affectation Évaluateur Ingénieur</field>
+      <field name="model_id" ref="sgao_base.model_sgao_opportunite"/>
+      <field name="subject">
+        [SGAO] Opportunité à évaluer — {{ object.reference }} — Échéance {{ object.date_remise }}
+      </field>
+      <field name="email_to">{{ object.evaluateur_id.email }}</field>
+      <field name="email_from">{{ user.email }}</field>
+      <field name="body_html"><![CDATA[
+<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+  <div style="background: #1e3a5f; padding: 20px; border-radius: 8px 8px 0 0;">
+    <h2 style="color: white; margin: 0;">CID — SGAO</h2>
+    <p style="color: #a8c4e0; margin: 4px 0 0;">Affectation d'étude de faisabilité</p>
+  </div>
+  <div style="background: #f8f9fa; padding: 24px; border: 1px solid #e0e0e0; border-top: none;">
+    <p>Bonjour <strong>{{ object.evaluateur_id.name }}</strong>,</p>
+    <p>Une opportunité d'appel d'offres vous est affectée pour analyse de faisabilité.</p>
+
+    <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold; width: 35%;">Référence AO</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">
+          <strong>{{ object.reference }}</strong>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold;">Objet</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">{{ object.objet }}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold;">Client</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">{{ object.client }}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold;">Domaine</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">
+          {{ dict(object._fields['domaine'].selection).get(object.domaine, '—') }}
+        </td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold;">Budget estimé</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">
+          {{ "{:,.0f}".format(object.budget_estime) }} MAD
+        </td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold;">Date limite remise</td>
+        <td style="padding: 8px; font-weight: bold; color: #c0392b;">{{ object.date_remise }}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold;">Documents DAO</td>
+        <td style="padding: 8px;">
+          {% if object.dao_rc %}✅ RC disponible{% else %}⚠️ RC absent{% endif %} |
+          {% if object.dao_cps %}✅ CPS disponible{% else %}⚠️ CPS absent{% endif %}
+        </td>
+      </tr>
+    </table>
+
+    <div style="background: #e8f4fd; border-left: 4px solid #3498db; padding: 12px; margin: 16px 0;">
+      <strong>Actions attendues :</strong>
+      <ol style="margin: 8px 0 0 16px; padding: 0;">
+        <li>Consulter le dossier DAO (RC + CPS) dans l'application</li>
+        <li>Interroger le chatbot RAG sur les points clés de l'AO</li>
+        <li>Renseigner la Fiche Analyse DAO (risques, faisabilité, décision)</li>
+        <li>Émettre votre décision : GO / NOT GO / Contrainte Budget</li>
+      </ol>
+    </div>
+
+    <a href="/odoo/sgao/opportunite/{{ object.id }}"
+       style="background: #1e3a5f; color: white; padding: 10px 20px;
+              border-radius: 4px; text-decoration: none; display: inline-block; margin-top: 8px;">
+      Ouvrir dans SGAO
+    </a>
+  </div>
+</div>
+      ]]></field>
+      <field name="auto_delete" eval="False"/>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         Template 4 — Notification Validateur Budgétaire (RG06)
+         Déclenché : budget ≥ 5M MAD → envoi au DTS
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="mail_tpl_validation_budget" model="mail.template">
+      <field name="name">SGAO — Validation Budget Requise (≥ 5M MAD)</field>
+      <field name="model_id" ref="sgao_base.model_sgao_opportunite"/>
+      <field name="subject">
+        [SGAO] Validation budgétaire requise — {{ object.reference }} — {{ "{:,.0f}".format(object.budget_estime) }} MAD
+      </field>
+      <field name="email_to">{{ object.validateur_budget_id.email }}</field>
+      <field name="email_from">{{ user.email }}</field>
+      <field name="body_html"><![CDATA[
+<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+  <div style="background: #8b0000; padding: 20px; border-radius: 8px 8px 0 0;">
+    <h2 style="color: white; margin: 0;">CID — SGAO · Validation Budgétaire</h2>
+  </div>
+  <div style="background: #f8f9fa; padding: 24px; border: 1px solid #e0e0e0; border-top: none;">
+    <p>Bonjour <strong>{{ object.validateur_budget_id.name }}</strong>,</p>
+    <div style="background: #ffeaa7; border-left: 4px solid #e17055; padding: 12px; margin-bottom: 16px;">
+      ⚠️ Une opportunité dépasse le seuil budgétaire de <strong>5 millions de dirhams</strong>
+      et nécessite votre validation.
+    </div>
+    <table style="width: 100%; border-collapse: collapse;">
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold; width: 40%;">Référence</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">{{ object.reference }}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold;">Objet</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">{{ object.objet }}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold;">Budget estimé</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e0e0e0; font-weight: bold; font-size: 16px; color: #c0392b;">
+          {{ "{:,.0f}".format(object.budget_estime) }} MAD
+        </td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold;">Date limite remise</td>
+        <td style="padding: 8px; color: #c0392b; font-weight: bold;">{{ object.date_remise }}</td>
+      </tr>
+    </table>
+    <a href="/odoo/sgao/opportunite/{{ object.id }}"
+       style="background: #8b0000; color: white; padding: 10px 20px;
+              border-radius: 4px; text-decoration: none; display: inline-block; margin-top: 16px;">
+      Émettre mon avis budgétaire
+    </a>
+  </div>
+</div>
+      ]]></field>
+      <field name="auto_delete" eval="False"/>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         Template 5 — Notification DG : décision prise (RG07)
+         Déclenché : opportunité validée ou rejetée
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="mail_tpl_decision_finale" model="mail.template">
+      <field name="name">SGAO — Décision Finale AO</field>
+      <field name="model_id" ref="sgao_base.model_sgao_opportunite"/>
+      <field name="subject">
+        [SGAO] Décision AO {{ object.reference }} —
+        {% if object.statut == 'validee' %}✅ GO — Soumission validée
+        {% elif object.statut in ('rejete', 'non_selectionne') %}❌ NOT GO — Rejeté
+        {% elif object.statut == 'rejete_budget' %}❌ Rejeté (Budget)
+        {% else %}Mise à jour statut{% endif %}
+      </field>
+      <field name="email_to">
+        {{ ','.join(filter(None, [
+            object.responsable_offre_id.email,
+            object.evaluateur_id.email,
+        ])) }}
+      </field>
+      <field name="email_from">{{ user.email }}</field>
+      <field name="body_html"><![CDATA[
+<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+  <div style="background: {% if object.statut == 'validee' %}#1a6b3a{% else %}#8b0000{% endif %};
+              padding: 20px; border-radius: 8px 8px 0 0;">
+    <h2 style="color: white; margin: 0;">
+      CID — SGAO ·
+      {% if object.statut == 'validee' %}✅ Opportunité VALIDÉE
+      {% else %}❌ Opportunité REJETÉE{% endif %}
+    </h2>
+  </div>
+  <div style="background: #f8f9fa; padding: 24px; border: 1px solid #e0e0e0; border-top: none;">
+    <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold; width: 35%;">Référence</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">{{ object.reference }}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold;">Code Affaire</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">{{ object.code_affaire or '—' }}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold;">Objet</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">{{ object.objet }}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; background: #eef2f7; font-weight: bold;">Décision</td>
+        <td style="padding: 8px; font-weight: bold;
+                   color: {% if object.statut == 'validee' %}#1a6b3a{% else %}#8b0000{% endif %};">
+          {% if object.statut == 'validee' %}GO — Soumission autorisée
+          {% elif object.statut == 'rejete_budget' %}NOT GO — Contrainte budgétaire
+          {% else %}NOT GO — Rejeté{% endif %}
+        </td>
+      </tr>
+    </table>
+    <a href="/odoo/sgao/opportunite/{{ object.id }}"
+       style="background: #1e3a5f; color: white; padding: 10px 20px;
+              border-radius: 4px; text-decoration: none; display: inline-block;">
+      Voir dans SGAO
+    </a>
+  </div>
+</div>
+      ]]></field>
+      <field name="auto_delete" eval="False"/>
+    </record>
+
+  </data>
+</odoo>
