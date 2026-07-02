@@ -1,0 +1,61 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+#  SGAO — Dépendances Python complètes pour les modules SGAO
+#  Fichier utilisé dans k8s/Dockerfile (ÉTAPE 2)
+#
+#  ┌────────────────────────────────────────────────────────────────────────┐
+#  │  Dépendances DÉJÀ PRÉSENTES dans l'image officielle odoo:19            │
+#  │  (héritées via --system-site-packages, NE PAS réinstaller) :           │
+#  │    requests            → auth_oidc (appels HTTP JWKS/token)            │
+#  │    lxml                → parsing XML Odoo natif                        │
+#  │    cryptography        → base de python-jose                           │
+#  │    Pillow              → traitement images                              │
+#  │    beautifulsoup4      → scraping (non utilisé dans les addons)        │
+#  │    psycopg2            → connecteur PostgreSQL                         │
+#  └────────────────────────────────────────────────────────────────────────┘
+#
+#  ┌────────────────────────────────────────────────────────────────────────┐
+#  │  Dépendances MANQUANTES → à installer obligatoirement                  │
+#  └────────────────────────────────────────────────────────────────────────┘
+# ═══════════════════════════════════════════════════════════════════════════════
+
+
+# ── 1. python-jose[cryptography] ─────────────────────────────────────────────
+# Utilisé par : auth_oidc (décodage JWT tokens Keycloak)
+# Fichier     : auth_oidc/models/auth_oauth_provider.py  →  from jose import jwt
+# Manifest    : auth_oidc/__manifest__.py  → external_dependencies: python-jose
+python-jose[cryptography]>=3.3.0
+
+
+# ── 2. openai ────────────────────────────────────────────────────────────────
+# Utilisé par : sgao_chatbot (LLM fallback GPT-4o si GEMINI_API_KEY absent)
+# Fichier     : sgao_chatbot/services/llm_service.py
+# Note        : L'appel Gemini se fait via urllib (stdlib), PAS via le SDK google.
+#               openai est utilisé uniquement pour le fallback GPT-4o.
+openai>=1.0.0
+
+
+# ── 3. pdfminer.six ──────────────────────────────────────────────────────────
+# Utilisé par : sgao_chatbot RAG (extraction texte des PDF RC/CPS)
+# Fichier     : sgao_chatbot/services/rag_service.py
+#               → from pdfminer.high_level import extract_text as pm_extract
+# Note        : Première tentative d'extraction (PDFs numériques).
+#               Si le PDF est scanné (image), fallback vers pytesseract OCR.
+pdfminer.six>=20221105
+
+
+# ── 4. pdf2image ─────────────────────────────────────────────────────────────
+# Utilisé par : sgao_chatbot RAG (conversion PDF→images pour OCR)
+# Fichier     : sgao_chatbot/services/rag_service.py
+#               → from pdf2image import convert_from_bytes
+# Dépendance système requise : poppler-utils (installé dans Dockerfile étape 1)
+pdf2image>=1.16.0
+
+
+# ── 5. pytesseract ───────────────────────────────────────────────────────────
+# Utilisé par : sgao_chatbot RAG (OCR sur PDFs scannés, français + arabe)
+# Fichier     : sgao_chatbot/services/rag_service.py
+#               → import pytesseract
+#               → pytesseract.image_to_string(page, lang='fra+ara', config='--psm 3')
+# Dépendance système requise : tesseract-ocr + tesseract-ocr-fra + tesseract-ocr-ara
+#                              (installés dans Dockerfile étape 1)
+pytesseract>=0.3.10

@@ -1,0 +1,45 @@
+# SGAO — Fichier .dockerignore pour le build K8s
+# Exclut les fichiers inutiles lors du COPY dans le Dockerfile
+# ═══════════════════════════════════════════════════════════════
+
+# ── Environnements Python locaux ─────────────────────────────────
+.venv/
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+**/.Python
+
+# ── Docker et K8s (pas besoin dans l'image) ──────────────────────
+docker-compose.yml
+.env
+k8s/*.sh
+k8s/*.ps1
+k8s/README.md
+
+# ── Git ───────────────────────────────────────────────────────────
+.git/
+.gitignore
+.gitattributes
+
+# ── IDE et éditeurs ───────────────────────────────────────────────
+.vscode/
+.idea/
+*.code-workspace
+**/.DS_Store
+
+# ── Logs et fichiers temporaires ──────────────────────────────────
+*.log
+*.tmp
+*.bak
+
+# ── Tests (optionnel : les exclure allège l'image) ────────────────
+# Commenter ces lignes si vous voulez garder les tests dans l'image
+**/tests/
+**/test_*.py
+
+# ── Infra (Keycloak, Nginx) — pas dans l'image Odoo ──────────────
+infra/
+
+# ── Pipeline externe (monté via PVC en K8s, pas dans l'image) ─────
+external_pipeline/

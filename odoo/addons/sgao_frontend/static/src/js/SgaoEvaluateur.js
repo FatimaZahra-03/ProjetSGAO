@@ -464,7 +464,7 @@ export class EvEcranFiche extends Component {
                 justification:  "",
                 evaluateur_nom: session.name || "",
             },
-            motifsEv:      [],   // motifs prédéfinis chargés depuis sgao.justification.type
+            motifsEv:      [],   // motifs prédéfinis chargés depuis sgao.justification.helper
             justifLines:   [],   // lignes de justification [{motif_id, motif_label, commentaire}]
             risques: [
                 { type: "Techniques",  type_cls: "sgao-pill-blue",   description: "", niveau: "2", prevention: "" },

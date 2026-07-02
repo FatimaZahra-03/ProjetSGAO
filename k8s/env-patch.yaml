@@ -1,0 +1,55 @@
+# SGAO — Patch pour ajouter les variables d'environnement SGAO
+# au Deployment Odoo EXISTANT dans Kubernetes.
+#
+# Usage : kubectl patch deployment <nom-du-deployment-odoo> \
+#           -n <namespace> \
+#           --patch-file k8s/env-patch.yaml
+#
+# Ce patch ajoute les variables d'env SGAO au conteneur Odoo
+# sans modifier le reste de votre Deployment.
+# ==============================================================================
+spec:
+  template:
+    spec:
+      containers:
+        - name: odoo   # ← Adapter si le nom du conteneur est différent
+          env:
+            # ── Chatbot IA ────────────────────────────────────────────────
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: sgao-secrets
+                  key: gemini-api-key
+                  optional: true   # Le chatbot fonctionne sans clé (fallback heuristique)
+
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: sgao-secrets
+                  key: openai-api-key
+                  optional: true
+
+            # ── Keycloak SSO (seulement si sgao_auth est utilisé) ────────
+            - name: KEYCLOAK_URL
+              value: "http://keycloak:8080"     # ← Adapter à votre URL Keycloak interne K8s
+
+            - name: KEYCLOAK_REALM
+              value: "sgao"
+
+            - name: KEYCLOAK_CLIENT
+              value: "sgao-odoo"
+
+            - name: KEYCLOAK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: sgao-secrets
+                  key: keycloak-secret
+                  optional: true
+
+            # ── Pipeline de Veille IA ─────────────────────────────────────
+            # URL du micro-service de scraping (tourne en dehors du cluster)
+            - name: SGAO_SCRAPE_API_BASE
+              value: "http://host-scraper-ip:7842"   # ← Adapter à l'IP/hostname du scraper
+
+            - name: SGAO_PIPELINE_ROOT
+              value: "/app/external_pipeline"         # Dossier partagé pour la GED du scraper

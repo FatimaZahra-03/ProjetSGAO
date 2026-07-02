@@ -2,8 +2,7 @@ from . import models
 
 
 def post_init_hook(env):
-    """Charge les motifs de rejet par défaut au premier install."""
-    env['sgao.justification.type']._load_default_motifs()
+    """Restreint les menus Odoo natifs pour les utilisateurs SGAO au premier install."""
     _restrict_menus_for_sgao_users(env)
 
 
